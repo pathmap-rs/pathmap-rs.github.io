@@ -1,0 +1,1589 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>pathmap usage guide</title>
+        <meta name="robots" content="noindex">
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+        <link rel="stylesheet" href="css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">pathmap usage guide</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="pathmap-as-a-collection"><a class="header" href="#pathmap-as-a-collection">Pathmap as a Collection</a></h1>
+<p>A simplistic way to begin describing [PathMap] is as a collection type, with an interface and behaviors similar to the std collections like [HashMap], etc.  <code>PathMap</code> keys can be any type that is interpretable as a string of bytes, and its value type is a generic type parameter implementing <code>Clone + Send + Sync</code>.  A value can be set at any unique path and then retrieved.</p>
+<p>Therefore <code>PathMap&lt;V&gt;</code> has a superset of the functionality offered by <code>HashMap&lt;Vec&lt;u8&gt;, V&gt;</code>.</p>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span><span class="boring">extern crate pathmap;
+</span><span class="boring">use pathmap::PathMap;
+</span>let mut map = PathMap::&lt;usize&gt;::new();
+map.insert(b"arrow", 0);
+map.insert(b"bow", 1);
+map.insert(b"cannon", 2);
+<span class="boring">}</span></code></pre></pre>
+<p align="center">
+  <object type="image/svg+xml" data="images/1.00.00_simple.svg" style="width:30%;"></object>
+</p>
+<h2 id="the-power-of-paths"><a class="header" href="#the-power-of-paths">The Power of Paths</a></h2>
+<blockquote>
+<p>Namespaces are a honking good idea - we should do more of them! - Guido Van Rossum</p>
+</blockquote>
+<p>Unlike hashable keys, paths have the property that they are fractal.  That is, one path may be a prefix to another path, and therefore any path may prefix the contents of an entire tree (or <a href="https://en.wikipedia.org/wiki/Trie">trie</a>) of paths beneath it.</p>
+<p>This property allows for composition, where for example, one map can be embedded, aka <a href="ZipperWriting::graft"><code>grafted</code></a> within another, or a subtree from a map can be removed or copied to a stand-alone map with a single operation.</p>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span><span class="boring">extern crate pathmap;
+</span><span class="boring">use pathmap::{PathMap, zipper::*};
+</span>let mut sub_map = PathMap::new();
+sub_map.insert(b"arrow", ());
+sub_map.insert(b"bow", ());
+sub_map.insert(b"cannon", ());
+
+let mut map = PathMap::new();
+map.insert(b"armor:shield", ());
+map.insert(b"armor:helmet", ());
+let mut wz = map.write_zipper();
+wz.descend_to(b"weapons:");
+wz.graft_map(sub_map);
+<span class="boring">}</span></code></pre></pre>
+<p align="center">
+  <object type="image/svg+xml" data="images/1.00.00_grafting.svg" style="width:40%;"></object>
+</p>
+<h2 id="structural-sharing"><a class="header" href="#structural-sharing">Structural Sharing</a></h2>
+<p>Storage inside <code>PathMap</code> makes use of references that can point to data within the same map or across multiple maps.  This means that it is possible to construct a map with far more values than could fit in memory if they were all stored individually.</p>
+<p>For example, below is a diagram representating a map that contains every possible 4-byte-long path composed of the characters <code>['a', 'b', 'c', 'd']</code>.  As you can see in the graph, 16 path bytes are stored within the structure.  Without structural sharing, it would be necessary to store 256 bytes (<code>4^4</code>) to represent the same tree.</p>
+<!-- ![4x4_sharing_pathmap](images/1.00.00_structural_sharing.svg) -->
+<p align="center">
+  <object type="image/svg+xml" data="images/1.00.00_structural_sharing.svg" style="width:50%;"></object>
+</p>
+<p>For a real-world example, see the <a href="https://oeis.org/">OEIS</a> section in the [Examples section (GOAT, fix this link)].</p>
+<p>NOTE: The <code>viz</code> feature of the crate provides tools to vizualize and inspect tries with their structural sharing.</p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="pathmap-structure"><a class="header" href="#pathmap-structure">PathMap Structure</a></h1>
+<p>The intro chapter described [<code>PathMap</code>] as a collection of values, but crucially it is actually a tree of paths.  In other words, paths can exist by themselves in the absence of values.</p>
+<p>A structure of paths is required to host values, but values are entirely optional.  A path that terminates without any value or downstream children is still a valid path, and is known as a "dangling" path.</p>
+<h2 id="creating-and-removing-paths"><a class="header" href="#creating-and-removing-paths">Creating and Removing Paths</a></h2>
+<p>PathMap provides several methods to manage path structure independently of values.</p>
+<h3 id="creating-paths"><a class="header" href="#creating-paths">Creating Paths</a></h3>
+<p>[<code>create_path</code>] creates a dangling path (without a value) in the trie. This is useful when you need to establish path structure before adding values, or when you want to mark certain paths as existing without storing data at those locations.</p>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span><span class="boring">extern crate pathmap;
+</span>use pathmap::PathMap;
+
+let mut map = PathMap::&lt;i32&gt;::new();
+assert!(!map.path_exists_at(b"path/to/data"));
+
+// Create the path structure without a value
+map.create_path(b"path/to/data");
+assert!(map.path_exists_at(b"path/to/data"));
+assert_eq!(map.get_val_at(b"path/to/data"), None); // No value stored
+<span class="boring">}</span></code></pre></pre>
+<h3 id="checking-path-existence"><a class="header" href="#checking-path-existence">Checking Path Existence</a></h3>
+<p>[<code>path_exists_at</code>] checks whether a specific path exists in the trie, regardless of whether it has an associated value.</p>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span><span class="boring">extern crate pathmap;
+</span>use pathmap::PathMap;
+
+let mut map = PathMap::new();
+map.insert(b"existing/path", 42);
+
+assert!(map.path_exists_at(b"existing/path"));
+assert!(map.path_exists_at(b"existing"));      // Parent path also exists
+assert!(!map.path_exists_at(b"nonexistent"));
+<span class="boring">}</span></code></pre></pre>
+<h3 id="removing-path-structure"><a class="header" href="#removing-path-structure">Removing Path Structure</a></h3>
+<p>[<code>remove_branches_at</code>] removes all child paths below the specified path. The <code>prune</code> parameter controls whether the path itself should be removed if it becomes dangling.</p>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span><span class="boring">extern crate pathmap;
+</span>use pathmap::PathMap;
+
+let mut map = PathMap::new();
+map.insert(b"base/branch1/leaf", 1);
+map.insert(b"base/branch2/leaf", 2);
+
+// Remove all branches under "base", keeping "base" as dangling path
+map.remove_branches_at(b"base", false);
+assert!(map.path_exists_at(b"base"));
+assert!(!map.path_exists_at(b"base/branch1"));
+<span class="boring">}</span></code></pre></pre>
+<p>[<code>prune_path</code>] removes dangling path segments, working upward from the specified path until it reaches a path with a value or multiple children. This is useful for cleaning up empty path structure.</p>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span><span class="boring">extern crate pathmap;
+</span>use pathmap::PathMap;
+
+let mut map = PathMap::&lt;()&gt;::new();
+map.create_path(b"long/dangling/path/chain");
+
+// Prune the dangling path - removes the entire chain since no values exist
+let removed_bytes = map.prune_path(b"long/dangling/path/chain");
+assert_eq!(removed_bytes, 24); // Length of the entire path
+assert!(!map.path_exists_at(b"long"));
+<span class="boring">}</span></code></pre></pre>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="algebraic-operations-on-whole-maps"><a class="header" href="#algebraic-operations-on-whole-maps">Algebraic Operations on Whole Maps</a></h1>
+<p>[PathMap] supports efficient operations to modify maps or construct new maps, using existing maps as operands.  From these primitive operations, it is possible to construct and evaluate complex queries over data represented in a <code>PathMap</code>.  For a real-world example, see the [Aunt Knowledge Graph]((GOAT, fix this link)) example section.</p>
+<p>These operations, along with the rules and theorems that apply to them, are referred to as the "path algebra".</p>
+<!-- GOAT, we're backing off the "space" terminology
+A data structure that support (at least some of) the path algebra is referred to as a "space". -->
+<h2 id="join-union"><a class="header" href="#join-union">Join (Union)</a></h2>
+<p><code>join</code> creates the union of multiple tries, so a path present in <em>any</em> operand will be present in the result.</p>
+<h4 id="example"><a class="header" href="#example">Example</a></h4>
+<p>operand_0:</p>
+<pre><code class="language-txt">books:don_quixote
+books:great_gatsby,the
+movies:casablanca
+</code></pre>
+<p>operand_1:</p>
+<pre><code class="language-txt">books:moby_dick
+movies:star_wars
+music:take_the_a_train
+</code></pre>
+<p>result:</p>
+<pre><code class="language-txt">books:don_quixote
+books:great_gatsby,the
+books:moby_dick
+movies:casablanca
+movies:star_wars
+music:take_the_a_train
+</code></pre>
+<h2 id="meet-intersection"><a class="header" href="#meet-intersection">Meet (Intersection)</a></h2>
+<p><code>meet</code> intersects multiple tries, so a path present in <em>all</em> operands will be present in the result</p>
+<h4 id="example-1"><a class="header" href="#example-1">Example</a></h4>
+<p>operand_0:</p>
+<pre><code class="language-txt">books:great_gatsby,the
+books:moby_dick
+movies:casablanca
+music:take_the_a_train
+</code></pre>
+<p>operand_1:</p>
+<pre><code class="language-txt">books:don_quixote
+books:great_gatsby,the
+movies:casablanca
+movies:star_wars
+</code></pre>
+<p>result:</p>
+<pre><code class="language-txt">books:great_gatsby,the
+movies:casablanca
+</code></pre>
+<h2 id="subtract"><a class="header" href="#subtract">Subtract</a></h2>
+<p><code>subtract</code> removes all paths in one trie from another, so a path present in the <code>lvalue</code> trie that is not present in the <code>rvalue</code> trie will be present in the result.  Conceptually, <code>subtract</code> acts like a <code>meet</code> between the <code>lvalue</code> and the inverse of the <code>rvalue</code> - although currently there is no inverse operation for <code>PathMap</code>.</p>
+<h4 id="example-2"><a class="header" href="#example-2">Example</a></h4>
+<p>lvalue:</p>
+<pre><code class="language-txt">books:don_quixote
+books:great_gatsby,the
+books:moby_dick
+movies:casablanca
+movies:star_wars
+music:take_the_a_train
+</code></pre>
+<p>rvalue:</p>
+<pre><code class="language-txt">books:don_quixote
+books:moby_dick
+movies:star_wars
+</code></pre>
+<p>result:</p>
+<pre><code class="language-txt">books:great_gatsby,the
+movies:casablanca
+music:take_the_a_train
+</code></pre>
+<h2 id="restrict"><a class="header" href="#restrict">Restrict</a></h2>
+<p><code>restrict</code> removes paths from one trie that do not have a corresponding prefix in another trie.  You can conceptualize <code>restrict</code> as a generalization of <code>meet</code>, where every path in the <code>rvalue</code> ends in a "wildcard".</p>
+<h4 id="example-3"><a class="header" href="#example-3">Example</a></h4>
+<p>lvalue:</p>
+<pre><code class="language-txt">books:fiction:don_quixote
+books:fiction:great_gatsby,the
+books:fiction:moby_dick
+books:non-fiction:brief_history_of_time
+movies:classic:casablanca
+movies:sci-fi:star_wars
+music:take_the_a_train
+</code></pre>
+<p>rvalue:</p>
+<pre><code class="language-txt">books:fiction:
+movies:sci-fi:
+</code></pre>
+<p>result:</p>
+<pre><code class="language-txt">books:fiction:don_quixote
+books:fiction:great_gatsby,the
+books:fiction:moby_dick
+movies:sci-fi:star_wars
+</code></pre>
+<h2 id="join-k-path-aka-drop-head"><a class="header" href="#join-k-path-aka-drop-head">Join K Path, aka Drop Head</a></h2>
+<p><code>join_k_path</code> collapses <code>n</code> bytes from all paths, joining together the sub-tries as it proceeds.</p>
+<h4 id="example-4"><a class="header" href="#example-4">Example</a></h4>
+<p>lvalue:</p>
+<pre><code class="language-txt">books:don_quixote
+books:great_gatsby,the
+books:moby_dick
+</code></pre>
+<p>result of <code>join_k_path(6)</code> (dropping the first 6 chars: <code>books:</code>):</p>
+<pre><code class="language-txt">don_quixote
+great_gatsby,the
+moby_dick
+</code></pre>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="lattice-and-distributivelattice-trait"><a class="header" href="#lattice-and-distributivelattice-trait">Lattice and DistributiveLattice trait</a></h1>
+<p>The <code>Lattice</code> trait and related traits in the <code>ring</code> module are used to define <code>join</code> and <code>meet</code> behaviors on values within a <code>PathMap</code>.  So two values at the same path may interact with each other as part of these operations.</p>
+<p>WARNING: This mechanism is planned for rework, to allow a "policy" to be provided instead of forcing a <code>Lattice</code> implementation to be associated to the value type.  Therefore the current behaviors will not be explained further.</p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="a-zipper-is-a-cursor-in-a-trie"><a class="header" href="#a-zipper-is-a-cursor-in-a-trie">A Zipper is a Cursor in a Trie</a></h1>
+<p>Zippers are persistent pointers that refer to a location within a trie, called the zipper's <code>focus</code>.  When an operation is applied through a zipper, it accesses and /or acts on the focus.  The advantage of zippers is that they don't require re-traversal of the in-memory data structure for each operation.</p>
+<p>A zipper is most often used to point to a location within a [PathMap], however a zipper may also operate within other kinds of tries.  One example is the [ACT] on-disk file format, which allows a trie to be explored without requiring the entire data structure to be loaded into memory.  Another example is a virtualized trie, such as an infinite trie that is defined parametrically.</p>
+<h2 id="zipper-traits"><a class="header" href="#zipper-traits">Zipper Traits</a></h2>
+<p>Zipper capabilities are defined across a number of traits.  There are many different zipper objects depending on the function of the zipper and the underlying data structure it accesses.  Therefore it makes sense to treat zippers as generic types with the feature-specific trait bounds you require.</p>
+<div class="table-wrapper"><table><thead><tr><th>Trait</th><th>Purpose / Description</th></tr></thead><tbody>
+<tr><td><a href="./1.02.01_zipper_trait.html"><code>Zipper</code></a></td><td>Inspect the trie structure</td></tr>
+<tr><td><a href="./1.02.01_zipper_trait.html#zipperconcrete"><code>ZipperConcrete</code></a></td><td>Inspect structural sharing</td></tr>
+<tr><td><a href="./1.02.01_zipper_trait.html#zippersubtries"><code>ZipperSubtries</code></a></td><td>Make a map from a subtrie, or provide an operand to algebraic ops</td></tr>
+<tr><td><a href="./1.02.01_zipper_trait.html#zipperreadonlysubtries"><code>ZipperReadOnlySubtries</code></a></td><td>Create [<code>TrieRef</code>] objects</td></tr>
+<tr><td><a href="./1.02.01_zipper_trait.html#zipperforking"><code>ZipperForking</code></a></td><td>Create temporary zippers</td></tr>
+<tr><td><a href="./1.02.02_zipper_values.html#zippervalues"><code>ZipperValues</code></a></td><td>Access values</td></tr>
+<tr><td><a href="./1.02.02_zipper_values.html#zipperreadonlyvalues"><code>ZipperReadOnlyValues</code></a></td><td>Access values with extended lifetime</td></tr>
+<tr><td><a href="./1.02.02_zipper_values.html#zipperreadonlyconditionalvalues"><code>ZipperReadOnlyConditionalValues</code></a></td><td>Access values with <code>witness</code> pattern</td></tr>
+<tr><td><a href="./1.02.03_zipper_paths.html#zipperabsolutepath"><code>ZipperAbsolutePath</code></a></td><td>Get more complete path information</td></tr>
+<tr><td><a href="./1.02.03_zipper_paths.html#zipperpathbuffer"><code>ZipperPathBuffer</code></a></td><td>Control zipper's internal buffer allocation</td></tr>
+<tr><td><a href="./1.02.04_zipper_moving.html"><code>ZipperMoving</code></a></td><td>Moves the zipper's focus within the trie</td></tr>
+<tr><td><a href="./1.02.05_zipper_iter.html#zipperiteration"><code>ZipperIteration</code></a></td><td>Traverse / exploration the trie</td></tr>
+<tr><td><a href="./1.02.05_zipper_iter.html#zipperreadonlyiteration"><code>ZipperReadOnlyIteration</code></a></td><td>Iterate and borrow values in the trie</td></tr>
+<tr><td><a href="./1.02.05_zipper_iter.html#zipperreadonlyconditionaliteration"><code>ZipperReadOnlyConditionalIteration</code></a></td><td>Iterate trie values with <code>witness</code> pattern</td></tr>
+<tr><td><a href="./1.02.06_zipper_writing.html"><code>ZipperWriting</code></a></td><td>Modify the trie structure and values, and perform algebraic ops</td></tr>
+</tbody></table>
+</div>
+<h2 id="zipper-and-zipper-like-objects"><a class="header" href="#zipper-and-zipper-like-objects">Zipper and Zipper-like Objects</a></h2>
+<p>The <code>pathmap</code> crate provides a number of zipper and zipper-like objects with different capabilities and performance characteristics. It is also permissible to implement most (but not all) of the zipper traits on outside objects.  Therefore this is not a complete set of zippers, but includes the core types that work directly on [<code>PathMap</code>] tries.</p>
+<div class="table-wrapper"><table><thead><tr><th>Object</th><th>Lifetime</th><th>Writing</th><th>Moving</th><th>Cost to Create</th><th>Primary Use Case</th></tr></thead><tbody>
+<tr><td>[<code>PathMap</code>]</td><td>'static</td><td>✓</td><td>✗</td><td>Med</td><td>Root data structure, stand-alone trie</td></tr>
+<tr><td>[<code>TrieRefBorrowed</code>]</td><td>Borrowed</td><td>✗</td><td>✗</td><td>Ultra Low</td><td>Quick focus access, no navigation</td></tr>
+<tr><td>[<code>TrieRefOwned</code>]</td><td>'static</td><td>✗</td><td>✗</td><td>Low</td><td>Focus access without lifetime, no navigation</td></tr>
+<tr><td>[<code>ReadZipper</code>]</td><td>Borrowed</td><td>✗</td><td>✓</td><td>Med</td><td>Reading, navigation and iteration</td></tr>
+<tr><td>[<code>ReadZipperOwned</code>]</td><td>'static</td><td>✗</td><td>✓</td><td>High</td><td>Reading, navigation and iteration, send across threads</td></tr>
+<tr><td>[<code>WriteZipper</code>]</td><td>Borrowed</td><td>✓</td><td>✓</td><td>Med</td><td>Trie modifications</td></tr>
+<tr><td>[<code>WriteZipperOwned</code>]</td><td>'static</td><td>✓</td><td>✓</td><td>High</td><td>Trie modifications, send across threads</td></tr>
+</tbody></table>
+</div><div style="break-before: page; page-break-before: always;"></div><h1 id="the-base-zipper-trait"><a class="header" href="#the-base-zipper-trait">The Base Zipper Trait</a></h1>
+<p>The [<code>Zipper</code>] trait forms the foundation of all zipper types in PathMap. It provides the minimal interface needed to inspect the structure of the trie at the zipper's focus.  It is implemented on all zipper types.</p>
+<p>The base trait defines three essential types of operations which are fundamental to all pathmap tries:</p>
+<h2 id="path-existence"><a class="header" href="#path-existence">Path Existence</a></h2>
+<ul>
+<li>[<code>path_exists</code>] returns whether the zipper's focus is positioned on a valid path within the trie. This is fundamental since zippers can be positioned on non-existent paths - locations that could potentially hold data but currently don't.</li>
+</ul>
+<h2 id="value-presence"><a class="header" href="#value-presence">Value Presence</a></h2>
+<ul>
+<li>[<code>is_val</code>] indicates whether there is a value stored at the current focus position. Note that a path can exist in the trie structure without necessarily having a value, and the trie may continue deeper from this point regardless of whether a value is present or not.</li>
+</ul>
+<h2 id="child-branches"><a class="header" href="#child-branches">Child Branches</a></h2>
+<p>Two methods provide information about the trie structure below the current focus:</p>
+<ul>
+<li>[<code>child_count</code>] returns the number of child branches extending from the current node.</li>
+<li>[<code>child_mask</code>] returns a 256-bit mask indicating exactly which byte values have corresponding child branches.</li>
+</ul>
+<h2 id="zipperconcrete"><a class="header" href="#zipperconcrete">ZipperConcrete</a></h2>
+<p>The [<code>ZipperConcrete</code>] trait is implemented on zippers that traverse in-memory trie structures, as opposed to virtual tries or abstract projections.  It primarily provides the method to inspect structural sharing.</p>
+<ul>
+<li>[<code>is_shared</code>] returns whether the zipper's focus is at a location that may be accessed via multiple distinct paths (including from other maps). This information is useful for optimization but should never be relied upon for correctness, as sharing behavior can change due to internal operations like thread isolation or representation changes.</li>
+</ul>
+<h2 id="zippersubtries"><a class="header" href="#zippersubtries">ZipperSubtries</a></h2>
+<p>The [<code>ZipperSubtries</code>] trait provides methods for zippers that can access concrete subtries within [<code>PathMap</code>]s.  This trait is required to use a zipper as a source for <a href="ZipperWriting::graft"><code>graft</code></a> or to provide arguments to the <a href="./1.02.07_zipper_algebra.html">zipper algebraic operations</a></p>
+<ul>
+<li>[<code>make_map</code>] creates a new [<code>PathMap</code>] containing everything below the zipper's focus. This allows extraction of the subtrie as an independent data structures.</li>
+</ul>
+<h2 id="zipperreadonlysubtries"><a class="header" href="#zipperreadonlysubtries">ZipperReadOnlySubtries</a></h2>
+<p>The [<code>ZipperReadOnlySubtries</code>] trait extends [<code>ZipperSubtries</code>] for read-only zippers, providing a mechanism to create [<code>TrieRef</code>] objects.</p>
+<ul>
+<li>[<code>trie_ref_at_path</code>] returns a [<code>TrieRef</code>] for a specified path relative to the current focus</li>
+</ul>
+<h2 id="zipperforking"><a class="header" href="#zipperforking">ZipperForking</a></h2>
+<p>The [<code>ZipperForking</code>] trait enables creating temporary zippers from existing zippers.</p>
+<ul>
+<li>[<code>fork_read_zipper</code>] creates a new read-only zipper with its root at the current focus. The returned zipper implements [<code>ZipperAbsolutePath</code>] + [<code>ZipperIteration</code>] + [<code>ZipperValues</code>].  This is useful for constructing child zippers with different roots, creating read zippers from other zipper types, or creating zippers to pass to functions that take ownership. However, cloning the parent zipper is often preferable when you need to maintain the original zipper.</li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="value-access"><a class="header" href="#value-access">Value Access</a></h1>
+<p>Several traits provide access to values stored in the trie; the difference between them is the duration for which the value reference must be borrowed.</p>
+<ul>
+<li>[<code>ZipperValues</code>] is avilable on most zipper types, and provides short-lived access to values.</li>
+<li>[<code>ZipperReadOnlyValues</code>] is only available on zippers that cannot modify the trie, and privides access to the same values but with a lifetime that allows the zipper to be moved while the borrow is still active.</li>
+<li>[<code>ZipperReadOnlyConditionalValues</code>] makes lifetime guarantees somewhere in the middle. It allows safe access and some amount of zipper movement, while ensuring it's impossible to modify or delete a value while it is actively borrowed.</li>
+</ul>
+<h2 id="zippervalues"><a class="header" href="#zippervalues">ZipperValues</a></h2>
+<p>The [<code>ZipperValues</code>] trait provides most zippers with the ability to access values of type <code>V</code> at the focus position.</p>
+<h3 id="basic-value-access"><a class="header" href="#basic-value-access">Basic Value Access</a></h3>
+<p>The [<code>val</code>] method returns an <code>Option&lt;&amp;V&gt;</code> - <code>Some</code> containing a reference to the value if one exists at the focus, or <code>None</code> if the path exists but has no associated value.</p>
+<p>The returned reference has the same lifetime as the method call, which means you many modify the zipper (e.g. move its focus) while the borrow is active. For longer-lived references, use [<code>ZipperReadOnlyValues</code>] and [<code>ZipperReadOnlyConditionalValues</code>].</p>
+<h2 id="zipperreadonlyvalues"><a class="header" href="#zipperreadonlyvalues">ZipperReadOnlyValues</a></h2>
+<p>The [<code>ZipperReadOnlyValues</code>] trait provides the same value access as [<code>ZipperValues</code>] but with a lifetime parameter that is tied to the source of the value, irrespective of the zipper.  The zipper may be modified or even dropped, and the borrow remains valid.</p>
+<p>This trait is implemented on read-only zipper types where the underlying data structure's lifetime can be guaranteed, and will never be implemented alongside [<code>ZipperWriting</code>] on the same type.</p>
+<h2 id="zipperreadonlyconditionalvalues"><a class="header" href="#zipperreadonlyconditionalvalues">ZipperReadOnlyConditionalValues</a></h2>
+<p>The [<code>ZipperReadOnlyConditionalValues</code>] trait provides an intermediate approach between [<code>ZipperValues</code>] and [<code>ZipperReadOnlyValues</code>]. It uses a witness object to ensure the underlying values remain intact, while still allowing zipper modification.</p>
+<h3 id="witness-based-access"><a class="header" href="#witness-based-access">Witness-Based Access</a></h3>
+<p>The trait introduces a [<code>witness</code>] method that returns a [<code>WitnessT</code>] type, which acts as a proof that the underlying data remains valid. The [<code>get_val_with_witness</code>] method then provides a reference with the witness's lifetime rather than relying on a borrow from the zipper.</p>
+<p>This design allows the zipper to be moved while ensuring that any borrowed values remain valid as long as the witness remains active.</p>
+<h3 id="example-usage"><a class="header" href="#example-usage">Example Usage</a></h3>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span><span class="boring">extern crate pathmap;
+</span>use pathmap::{PathMap, zipper::*};
+
+// Create a PathMap and populate it
+let mut map = PathMap::new();
+map.insert(b"hello", "world");
+map.insert(b"hello/nested", "value");
+
+// Convert to a read-only zipper
+let mut zipper = map.into_read_zipper(b"");
+
+// Move to a position with a value
+zipper.descend_to(b"hello");
+assert!(zipper.is_val());
+
+// Create a witness to enable extended lifetime access
+let witness = zipper.witness();
+
+// Get a reference using the witness
+let value_ref = zipper.get_val_with_witness(&amp;witness).unwrap();
+
+// The zipper can now be moved while the value reference remains valid
+zipper.descend_to(b"/nested");
+assert!(zipper.is_val());
+
+// The original value reference is still valid because the witness is alive
+assert_eq!(*value_ref, "world");
+
+// Get another value using the same witness
+let nested_ref = zipper.get_val_with_witness(&amp;witness).unwrap();
+assert_eq!(*nested_ref, "value");
+
+// Both references remain valid until the witness is dropped, even after the
+// zipper is dropped
+drop(zipper);
+assert_eq!(*value_ref, "world");
+assert_eq!(*nested_ref, "value");
+<span class="boring">}</span></code></pre></pre>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="paths-and-absolute-paths"><a class="header" href="#paths-and-absolute-paths">Paths and Absolute Paths</a></h1>
+<p>Some zippers maintain can expose their focus position within the trie as a <code>path</code>. The following traits expose access to the path buffer in some way.</p>
+<h2 id="zipper-relative-path"><a class="header" href="#zipper-relative-path">Zipper Relative Path</a></h2>
+<p>The [<code>path</code>] method in [<code>ZipperMoving</code>] returns the current path from the zipper's root to its focus as a byte slice. This represents the sequence of bytes traversed to reach the current focus position.</p>
+<p>Note that this path is relative to the zipper's root, which may not be the same as the absolute path from the original data structure's root if the zipper was created with a prefix or from a subtrie.</p>
+<h2 id="zipperabsolutepath"><a class="header" href="#zipperabsolutepath">ZipperAbsolutePath</a></h2>
+<p>The [<code>ZipperAbsolutePath</code>] trait provides methods to access a more complete path slice, including the [<code>origin_path</code>], and may extend above the zipper's root.</p>
+<h3 id="origin-and-root-prefix-paths"><a class="header" href="#origin-and-root-prefix-paths">Origin and Root Prefix Paths</a></h3>
+<p>The trait provides two key methods:</p>
+<ul>
+<li>
+<p>[<code>origin_path</code>] returns the entire path from the zipper's origin to its current focus. The origin depends on how the zipper was created - for zippers created directly from a [<code>PathMap</code>], this starts at the map's root.</p>
+</li>
+<li>
+<p>[<code>root_prefix_path</code>] returns the path from the zipper's origin to the zipper's root. This value remains constant throughout the zipper's life and is unaffected by the focus position.</p>
+</li>
+</ul>
+<p>The relationship between these paths is: <code>origin_path() == root_prefix_path() + path()</code>.</p>
+<p>After calling [<code>reset</code>] to return to the zipper's root, <code>root_prefix_path()</code> equals <code>origin_path()</code>.</p>
+<h2 id="zipperpathbuffer"><a class="header" href="#zipperpathbuffer">ZipperPathBuffer</a></h2>
+<p>The [<code>ZipperPathBuffer</code>] trait provides low-level control over the zipper's internal path buffer management. This trait is primarily used for performance optimization.</p>
+<h3 id="buffer-management"><a class="header" href="#buffer-management">Buffer Management</a></h3>
+<p>The trait offers methods for direct buffer manipulation:</p>
+<ul>
+<li>[<code>prepare_buffers</code>] ensures the path buffer is allocated to facilitate zipper movement.  Normally buffer allocation is done lazily.</li>
+<li>[<code>reserve_buffers</code>] grows the internal buffers to accommodate larger paths and deeper node stacks, but never shrinks them.</li>
+<li>[<code>origin_path_assert_len</code>] provides unsafe access to the path buffer beyond its current length.</li>
+</ul>
+<p>The buffer management is designed to minimize allocations during zipper operations by pre-allocating the buffers for expected path lengths and traversal depths, so that the buffer can be sized once, instead of incurring multiple reallocs.</p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="zippermoving"><a class="header" href="#zippermoving">ZipperMoving</a></h1>
+<p>Some zippers allow the focus to be moved, which is done using the methods in the [<code>ZipperMoving</code>] trait. It is almost always faster to move a zipper's focus than to create a new zipper. Moving to a longer path is called <code>descending</code> while moving to a shorter path is called <code>ascending</code>.</p>
+<p>The <code>ZipperMoving</code> trait provides methods to navigate through the trie. It provides both fine-grained single-step movement and higher-level jumping methods.</p>
+<p>Descending is not limited in any way, and moving the focus to non-existent paths is one of the ways new paths are created by zippers with writing capability.  When ascending, the zipper's focus cannot be moved above the zipper's <strong>root</strong>. The root is the highest possible position for the zipper's focus.</p>
+<h2 id="reset-and-the-root-position"><a class="header" href="#reset-and-the-root-position">Reset and the Root Position</a></h2>
+<ul>
+<li>[<code>reset</code>] moves the focus back to the zipper's root.</li>
+<li>[<code>at_root</code>] checks if the zipper is at its root position.</li>
+</ul>
+<h2 id="absolute-positioning"><a class="header" href="#absolute-positioning">Absolute Positioning</a></h2>
+<ul>
+<li>[<code>move_to_path</code>] moves the zipper's focus directly to a specific path relative to the zipper's root.</li>
+</ul>
+<h2 id="stepping-vs-jumping"><a class="header" href="#stepping-vs-jumping">Stepping vs. Jumping</a></h2>
+<p>Zippers may be descended and ascended either by stepping an absolute number of elements, or by jumping to features such as branches, values, or the end of the path. In general, moving by jumping will be faster than stepping.</p>
+<h3 id="stepping-methods"><a class="header" href="#stepping-methods">Stepping Methods</a></h3>
+<p>These methods move the zipper by specific byte distances</p>
+<ul>
+<li>[<code>descend_to_byte</code>] descends down one level to the specified child byte</li>
+<li>[<code>descend_indexed_byte</code>] descends one byte to the nth child branch (by index in the child mask)</li>
+<li>[<code>descend_first_byte</code>] moves down to the first child branch</li>
+<li>[<code>ascend</code>] moves up a specified number of bytes toward the root</li>
+<li>[<code>ascend_byte</code>] moves up exactly one byte (equivalent to <code>ascend(1)</code>)</li>
+</ul>
+<h3 id="jumping-methods"><a class="header" href="#jumping-methods">Jumping Methods</a></h3>
+<p>These methods move the zipper to positions based on trie features:</p>
+<ul>
+<li>[<code>descend_to</code>] moves to a path relative to the current focus position</li>
+<li>[<code>descend_to_existing</code>] follows a path, stopping if a non-existent path byte is encountered</li>
+<li>[<code>descend_to_val</code>] similar to <code>descend_to_existing</code> but also stops if a value is encountered</li>
+<li>[<code>descend_until</code>] descends until a position with multiple children or a value is encountered</li>
+<li>[<code>ascend_until</code>] ascends until reaching a position with multiple children, a value, or the root</li>
+<li>[<code>ascend_until_branch</code>] ascends until reaching a position with multiple children, skipping values</li>
+</ul>
+<h2 id="sibling-navigation"><a class="header" href="#sibling-navigation">Sibling Navigation</a></h2>
+<ul>
+<li>[<code>to_next_sibling_byte</code>] moves to the next sibling at the current level</li>
+<li>[<code>to_prev_sibling_byte</code>] moves to the previous sibling at the current level</li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="iteration-using-a-zipper"><a class="header" href="#iteration-using-a-zipper">Iteration using a Zipper</a></h1>
+<p>Zippers can facilitate several different iteration strategies to systematically explore a trie.</p>
+<h2 id="zipperiteration"><a class="header" href="#zipperiteration">ZipperIteration</a></h2>
+<p>The [<code>ZipperIteration</code>] trait extends [<code>ZipperMoving</code>] to provides methods for traversal of the trie structure.</p>
+<h3 id="path-byte-based-iteration"><a class="header" href="#path-byte-based-iteration">Path-Byte Based Iteration</a></h3>
+<ul>
+<li>[<code>to_next_step</code>] moves the zipper to the next existing position in the trie structure, regardless of whether it contains a value. Calling this method repeatedly will cycle through through all existing positions in the trie, visiting each position once before visiting any position twice.  If the focus is not at a leaf, this method descends.  If it is at a leaf, it ascends repeatedly until finding a sibling, then moves to that sibling.</li>
+</ul>
+<h3 id="value-based-iteration"><a class="header" href="#value-based-iteration">Value Based Iteration</a></h3>
+<ul>
+<li>[<code>to_next_val</code>] advances the zipper to the next position containing a value, using depth-first traversal.  Calling this method repeatedly will visit each position containing a value once, before visiting any position twice.</li>
+</ul>
+<h3 id="k-path-iteration"><a class="header" href="#k-path-iteration">K-Path Iteration</a></h3>
+<p>The <code>k_path</code> methods allow iterating over children at depth <code>k</code> relative to the focus (or starting focus).  This enables efficiently visiting all paths at a specific distances from a common root, which is useful for certain algorithmic patterns.  For example, if your trie contains a number of 4-byte data types (e.g. record IDs, etc.), you can visit the subtrie below each one using a <code>k_path</code> iteration.</p>
+<ul>
+<li>[<code>descend_first_k_path</code>] descends <code>k</code> bytes from the current focus, following the first child at each branch until reaching the target depth.</li>
+<li>[<code>to_next_k_path</code>] moves to the next position at the same depth level, useful for systematically exploring all paths of a given length.</li>
+</ul>
+<h4 id="example-iterating-fixed-length-records"><a class="header" href="#example-iterating-fixed-length-records">Example: Iterating Fixed-Length Records</a></h4>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span><span class="boring">extern crate pathmap;
+</span>use pathmap::{PathMap, zipper::*};
+
+// Create a map with various 4-byte keys
+let mut map = PathMap::new();
+map.insert(b"abcd:subtrie1", ());
+map.insert(b"abce:subtrie2", ());
+map.insert(b"abxy:subtrie3", ());
+map.insert(b"wxyz:subtrie4", ());
+map.insert(b"ab:", ());  // shorter than 4 bytes
+
+let mut zipper = map.read_zipper();
+
+// Find and iterate all 4-byte paths
+if zipper.descend_first_k_path(4) {
+    println!("Visited 4-byte path: {:?}",
+             std::str::from_utf8(zipper.path()).unwrap());
+
+    // Continue to next 4-byte paths
+    while zipper.to_next_k_path(4) {
+        println!("Visited 4-byte path: {:?}",
+                 std::str::from_utf8(zipper.path()).unwrap());
+    }
+}
+
+// Output:
+// Visited 4-byte path: "abcd"
+// Visited 4-byte path: "abce"
+// Visited 4-byte path: "abxy"
+// Visited 4-byte path: "wxyz"
+// Note: "ab:" is skipped (too short), longer paths also skipped
+<span class="boring">}</span></code></pre></pre>
+<h2 id="zipperreadonlyiteration"><a class="header" href="#zipperreadonlyiteration">ZipperReadOnlyIteration</a></h2>
+<p>The [<code>ZipperReadOnlyIteration</code>] trait combines [<code>ZipperReadOnlyValues</code>] with [<code>ZipperIteration</code>] to provide iteration over values, exposing the same pattern as the <code>std</code> Rust <a href="https://doc.rust-lang.org/std/iter/trait.Iterator.html"><code>Iterator</code></a> trait.</p>
+<ul>
+<li>[<code>to_next_get_val</code>] combines the functionality of [<code>to_next_val</code>] with [<code>get_val</code>], returning <code>Some(&amp;'a V)</code> if positioned at a value, or <code>None</code> if iteration is complete.</li>
+</ul>
+<h2 id="zipperreadonlyconditionaliteration"><a class="header" href="#zipperreadonlyconditionaliteration">ZipperReadOnlyConditionalIteration</a></h2>
+<p>The [<code>ZipperReadOnlyConditionalIteration</code>] provides the same functionality as <code>ZipperReadOnlyIteration</code> but for zipper types that require a <code>witness</code> type.  See [<code>ZipperReadOnlyConditionalValues</code>] for more discussion on the use of <code>witness</code> types.</p>
+<ul>
+<li>[<code>to_next_get_val_with_witness</code>] behaves like [<code>ZipperReadOnlyIteration::to_next_get_val</code>], but requires a <code>witness</code> to guarantee the lifetime of the returned references.</li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="modifying-the-trie"><a class="header" href="#modifying-the-trie">Modifying the Trie</a></h1>
+<p>The [<code>ZipperWriting</code>] trait provides methods to modify the trie structure and values. This trait provides comprehensive functionality for creating, updating, and removing data within the trie.</p>
+<h2 id="direct-value-access"><a class="header" href="#direct-value-access">Direct Value Access</a></h2>
+<ul>
+<li>[<code>get_val_mut</code>] returns a mutable reference to the value at the focus, or <code>None</code> if no value exists</li>
+<li>[<code>set_val</code>] sets the value at the focus, returning any previously existing value</li>
+<li>[<code>remove_val</code>] removes the value at the focus, optionally pruning dangling paths</li>
+</ul>
+<h2 id="upsert-value-access-create-or-update"><a class="header" href="#upsert-value-access-create-or-update">Upsert Value Access (Create-Or-Update)</a></h2>
+<ul>
+<li>[<code>get_val_or_set_mut</code>] returns a mutable reference to the value at the focus, inserting the provided default if no value exists</li>
+<li>[<code>get_val_or_set_mut_with</code>] similar to above, but uses a closure to generate the default value when needed</li>
+</ul>
+<h2 id="path-creation-and-removal"><a class="header" href="#path-creation-and-removal">Path Creation and Removal</a></h2>
+<ul>
+<li>[<code>create_path</code>] ensures a path exists to the current focus, creating intermediate nodes as needed</li>
+<li>[<code>prune_path</code>] removes dangling path segments above the focus that have no values or branches</li>
+<li>[<code>prune_ascend</code>] combines pruning with ascension, moving to the first non-dangling path</li>
+</ul>
+<h2 id="subtrie-shifting"><a class="header" href="#subtrie-shifting">Subtrie Shifting</a></h2>
+<ul>
+<li>[<code>insert_prefix</code>] adds a prefix to all downstream paths from the focus</li>
+<li>[<code>remove_prefix</code>] removes the specified number of bytes from paths above the focus</li>
+</ul>
+<h2 id="subtrie-moving-and-copying"><a class="header" href="#subtrie-moving-and-copying">Subtrie Moving and Copying</a></h2>
+<ul>
+<li>[<code>graft</code>] replaces the subtrie below the focus with content from another zipper's focus</li>
+<li>[<code>graft_map</code>] replaces the subtrie below the focus with the contents of a [<code>PathMap</code>]</li>
+<li>[<code>take_map</code>] extracts the subtrie below the focus into a new [<code>PathMap</code>], removing it from the original</li>
+</ul>
+<h2 id="branch-removal"><a class="header" href="#branch-removal">Branch Removal</a></h2>
+<ul>
+<li>[<code>remove_branches</code>] removes all child branches below the focus</li>
+<li>[<code>remove_unmasked_branches</code>] selectively removes branches based on a byte mask</li>
+</ul>
+<h2 id="pruning-behavior"><a class="header" href="#pruning-behavior">Pruning Behavior</a></h2>
+<p>Many operations accept a <code>prune</code> parameter that controls whether dangling paths should be automatically cleaned up. When <code>prune</code> is <code>true</code>, the operation will remove any path segments that become empty, aka "dangling" (no values, and no further downstream branches) as a result of the modification.</p>
+<p>Automatic pruning helps maintain a compact trie structure by removing unnecessary nodes, but can be counter-productive when you plan to perform additional operations that might reuse those paths.</p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="algebra-on-subtries"><a class="header" href="#algebra-on-subtries">Algebra on Subtries</a></h1>
+<p>The [<code>ZipperWriting</code>] trait includes algebraic operations that operate on subtries below a zipper's focus.</p>
+<p>These methods provide the same fundamental operations as the whole-map operations described in <a href="./1.01.00_algebraic_ops.html">Algebraic Operations on Whole Maps</a>, but applied to specific subtries within a larger trie structure.  This enables surgical modification of specific portions of large data structures, while leaving the rest of the structure intact.</p>
+<h2 id="join-operations"><a class="header" href="#join-operations">Join Operations</a></h2>
+<ul>
+<li>[<code>join_into</code>] performs a <a href="./1.01.00_algebraic_ops.html#join-union">join</a> on the subtrie at the current focus with a subtrie from another zipper</li>
+<li>[<code>join_map</code>] joins a [<code>PathMap</code>] into the current subtrie, consuming the map</li>
+<li>[<code>join_into_take</code>] joins and consumes the source subtrie from another write zipper</li>
+<li>[<code>join_k_path_into</code>] performs <a href="./1.01.00_algebraic_ops.html#join-k-path-aka-drop-head">join_k_path</a> operation on the current subtrie</li>
+</ul>
+<h2 id="meet-operations"><a class="header" href="#meet-operations">Meet Operations</a></h2>
+<ul>
+<li>[<code>meet_into</code>] performs a <a href="./1.01.00_algebraic_ops.html#meet-intersection">meet</a> on the subtrie at the current focus with a subtrie from another zipper</li>
+<li>[<code>meet_2</code>] experimental operation that meets the current subtrie with two other subtries simultaneously</li>
+</ul>
+<h2 id="subtract-operations"><a class="header" href="#subtract-operations">Subtract Operations</a></h2>
+<ul>
+<li>[<code>subtract_into</code>] performs <a href="./1.01.00_algebraic_ops.html#subtract">subtract</a> on the subtrie at the current focus, subtracting a subtrie from another zipper</li>
+</ul>
+<h2 id="restrict-operations"><a class="header" href="#restrict-operations">Restrict Operations</a></h2>
+<ul>
+<li>[<code>restrict</code>] performs <a href="./1.01.00_algebraic_ops.html#restrict">restrict</a> on the subtrie at the current focus using a subtrie from another zipper</li>
+<li>[<code>restricting</code>] populates "stem" paths in the current subtrie with corresponding subtries from the source</li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="creating-multiple-zippers-in-the-same-map"><a class="header" href="#creating-multiple-zippers-in-the-same-map">Creating Multiple Zippers in the Same Map</a></h1>
+<p>Sometimes you need a write-enabled zipper along side one or more other zippers in the same map.  This primarily happens if you want to:</p>
+<ul>
+<li>Use an algebraic operation to write results into the same map that also holds the arguments</li>
+<li>Use zippers to parallelize work over multiple threads</li>
+</ul>
+<p>Creating multiple zippers in the same map is possible and very handy.  That's what the [<code>ZipperHead</code>] object is designed to enable.</p>
+<h2 id="making-multiple-zippers"><a class="header" href="#making-multiple-zippers">Making Multiple Zippers</a></h2>
+<p>The normal [<code>PathMap</code>] methods to create write-enabled zippers, ie. <a href="PathMap::write_zipper"><code>write_zipper</code></a> and <a href="PathMap::write_zipper_at_path"><code>write_zipper_at_path</code></a> require an <code>&amp;mut</code> borrow of the map.  This prevents a write-enabled zipper from being created while any other zipper simultaneously exists in that map (for reading or writing).  This can be very obnoxious, especially when you are working within a single large map.</p>
+<p>[<code>ZipperHead</code>] provides an alternative API to create zippers, that allows the exclusivity rules to be checked at runtime, rather than statically by the Rust borrow checker.</p>
+<p>NOTE: Using [<code>ZipperHead</code>] methods comes with a high runtime cost relative to using the [<code>PathMap</code>] methods.  So don't use a <code>ZipperHead</code> unless you need to.</p>
+<p>WARNING: Creating a write zipper from a <code>ZipperHead</code> has the side effect of creating the path up to the zipper's root.  Then dropping the write zipper will leave a dangling path if no further trie structure was added by the write zipper.  If this is unacceptable, call [<code>cleanup_write_zipper</code>].</p>
+<h3 id="zipper-exclusivity-rules"><a class="header" href="#zipper-exclusivity-rules">Zipper Exclusivity Rules</a></h3>
+<p>A zipper is a cursor to read and/or write into a location in a trie.  By extension it is also a permission to perform that reading / writing.  Analogous to the borrow checker's rules, zippers under a <code>ZipperHead</code> must obey the following:</p>
+<blockquote>
+<p>For any reachable path, there can either be one write-enabled zipper, or many read-only zippers, but never both at the same time.</p>
+</blockquote>
+<p>An example trie containing the paths: <code>["internal", "internet", "interval", "integer", "integral", "integration", "integrity", "intolerable", "intone"]</code> looks like the diagram below.</p>
+<p>Let's create a [<code>ReadZipper</code>] at the path: <code>"integ"</code> and a [<code>WriteZipper</code>] at the path <code>"intern"</code>.  Notice in the diagram that paths in the trie accessible to the <code>ReadZipper</code> are <strong><span style="color:yellow">yellow</span></strong>.  Additional <code>ReadZipper</code>s may be created on any of these nodes.</p>
+<p>Paths accessible to the <code>WriteZipper</code> are <strong><span style="color:red">red</span></strong>, and they are reserved strictly for this zipper, while it exists.</p>
+<p>The paths in <strong><span style="color:blue">blue</span></strong> are free for a zipper of any type to be created.</p>
+<p>The paths in <strong><span style="color:grey">grey</span></strong> are not a accessible to any zippers.  This is because any zipper created at those paths could descend to the exclusive <strong><span style="color:red">red</span></strong> paths held by the <code>WriteZipper</code>.</p>
+<p align="center">
+  <object type="image/svg+xml" data="images/1.03.00_exclusivity_rules.svg" style="width:75%;"></object>
+</p>
+<h3 id="example-creating-multiple-zippers-in-a-pathmap"><a class="header" href="#example-creating-multiple-zippers-in-a-pathmap">Example: Creating Multiple Zippers in a PathMap</a></h3>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span><span class="boring">extern crate pathmap;
+</span>use pathmap::{PathMap, zipper::*};
+
+// Create and populate a map
+let mut map = PathMap::new();
+map.set_val_at(b"data:0000:value", 100);
+map.set_val_at(b"data:0001:value", 200);
+
+// Create a ZipperHead at the map root
+let zh = map.zipper_head();
+
+// Now we can create multiple write zippers at different exclusive paths
+let mut reader_0 = zh.read_zipper_at_path(b"data:0000:value").unwrap();
+let mut reader_1 = zh.read_zipper_at_path(b"data:0001:value").unwrap();
+let mut writer_0 = zh.write_zipper_at_exclusive_path(b"data:0000:result").unwrap();
+let mut writer_1 = zh.write_zipper_at_exclusive_path(b"data:0001:result").unwrap();
+
+// Each zipper can now independently modify its exclusive region
+writer_0.set_val(*reader_0.val().unwrap() * 2);
+writer_1.set_val(*reader_1.val().unwrap() * 2);
+
+// Clean up - zippers must be dropped before the ZipperHead
+drop(writer_0);
+drop(writer_1);
+drop(reader_0);
+drop(reader_1);
+drop(zh);
+
+// Verify the results
+assert_eq!(map.get_val_at(b"data:0000:result"), Some(&amp;200));
+assert_eq!(map.get_val_at(b"data:0001:result"), Some(&amp;400));
+<span class="boring">}</span></code></pre></pre>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="multi-threading-patterns"><a class="header" href="#multi-threading-patterns">Multi-threading Patterns</a></h1>
+<p>Many zipper types implement [<code>Send</code>] and/or [<code>Sync</code>] meaning it is legal to send zippers across channels to distribute work to multiple threads, working in the same underlying trie.  The zipper exclusivity rules uphold the guarantees that prevent data races.</p>
+<p>NOTE: Rust's default allocator tends to become the bottleneck when creating and editing lots of trie paths in parallel.  Experimentally we have found that <code>jemalloc</code> alleviates this issue, and the <code>jemalloc</code> crate feature can be enabled to switch the default allocator for the process.</p>
+<h2 id="parallel-example"><a class="header" href="#parallel-example">Parallel Example</a></h2>
+<p>The code below will spawn parallel threads, and make a deep copy of every item in the <code>"in</code> subtrie into the <code>"out"</code> subtrie.  This just illustrates one possible approach to distributing a workload across multiple threads and many other patterns are possible.</p>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span><span class="boring">extern crate pathmap;
+</span>use pathmap::{PathMap, zipper::*};
+
+let elements = 65535;
+let thread_cnt: usize = 4;
+let elements_per_thread = elements / thread_cnt;
+
+//Pre-initialize the data in the `PathMap`, for demonstration purposes
+let mut map = PathMap::&lt;usize&gt;::new();
+let mut zipper = map.write_zipper_at_path(b"in");
+for n in 0..thread_cnt {
+    for i in (n * elements_per_thread)..((n+1) * elements_per_thread) {
+        zipper.descend_to_byte(n as u8);
+        zipper.descend_to(i.to_be_bytes());
+        zipper.set_val(i);
+        zipper.reset();
+    }
+}
+drop(zipper);
+
+let zipper_head = map.zipper_head();
+
+std::thread::scope(|scope| {
+
+    //Allocate channels to send the zippers
+    let mut zipper_senders: Vec&lt;std::sync::mpsc::Sender&lt;(ReadZipperTracked&lt;'_, '_, usize&gt;, WriteZipperTracked&lt;'_, '_, usize&gt;)&gt;&gt; = Vec::with_capacity(thread_cnt);
+    let mut signal_receivers: Vec&lt;std::sync::mpsc::Receiver&lt;bool&gt;&gt; = Vec::with_capacity(thread_cnt);
+
+    //Spawn all the threads
+    for _thread_idx in 0..thread_cnt {
+        let (zipper_tx, zipper_rx) = std::sync::mpsc::channel();
+        zipper_senders.push(zipper_tx);
+        let (signal_tx, signal_rx) = std::sync::mpsc::channel::&lt;bool&gt;();
+        signal_receivers.push(signal_rx);
+
+        //=====================================================================================
+        // Worker Thread Body
+        //=====================================================================================
+        scope.spawn(move || {
+            loop {
+
+                //The thread will block here waiting for the zippers to be sent
+                match zipper_rx.recv() {
+                    Ok((mut reader_z, mut writer_z)) =&gt; {
+
+                        //We got the zippers, do the stuff
+                        let witness = reader_z.witness();
+                        while let Some(val) = reader_z.to_next_get_val_with_witness(&amp;witness) {
+                            writer_z.descend_to(reader_z.path());
+                            writer_z.set_val(*val);
+                            writer_z.reset();
+                        }
+
+                        //Tell the main thread we're done
+                        signal_tx.send(true).unwrap();
+                    },
+                    Err(_) =&gt; {
+                        //The zipper_sender channel is closed, meaning it's time to shut down
+                        break;
+                    }
+                }
+            }
+        });
+        //=====================================================================================
+        // End of Worker Thread Body
+        //=====================================================================================
+    }
+
+    let mut writer_z = zipper_head.write_zipper_at_exclusive_path(b"out").unwrap();
+    writer_z.remove_branches(true);
+    drop(writer_z);
+
+    //Make a ReadZipper and a WriteZipper for each thread, and send them through the channel
+    for n in 0..thread_cnt {
+        let path = vec![b'o', b'u', b't', n as u8];
+        let writer_z = zipper_head.write_zipper_at_exclusive_path(path).unwrap();
+        let path = vec![b'i', b'n', n as u8];
+        let reader_z = zipper_head.read_zipper_at_path(path).unwrap();
+
+        zipper_senders[n].send((reader_z, writer_z)).unwrap();
+    };
+
+    //Wait for the threads to all be done
+    for n in 0..thread_cnt {
+        assert_eq!(signal_receivers[n].recv().unwrap(), true);
+    };
+});
+drop(zipper_head);
+<span class="boring">}</span></code></pre></pre>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="zipper-combinators-and-abstract-tries"><a class="header" href="#zipper-combinators-and-abstract-tries">Zipper Combinators and Abstract Tries</a></h1>
+<p>In the prior <a href="./1.02.00_zippers.html">Zipper section</a>, we introduced zipper types that move over a concrete trie in memory.  However zippers may also reference (and often move within) tries that are defined parametrically.  These are called "abstract" or "virtual" tries.</p>
+<p>Many abstract zipper types work using other zippers as parameters.  This allows zippers to be combined to create virtual tries with the desired characteristics.</p>
+<p>NOTE: The current set of abstract zippers reflects what we needed to build MORK, as opposed to a deliberate process to create a complete API.  If you have ideas or needs that aren't addressed, please consider adding other abstract zippers, or reach out and discuss your use case.</p>
+<h3 id="prefixzipper"><a class="header" href="#prefixzipper">PrefixZipper</a></h3>
+<p>[<code>PrefixZipper</code>] wraps another zipper and prepends an arbitrary path prefix to the wrapped zipper's space. This allows creating a virtual trie that appears to be rooted at a different location.</p>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span><span class="boring">extern crate pathmap;
+</span>use pathmap::{PathMap, zipper::*};
+
+let map: PathMap&lt;()&gt; = [(b"A", ()), (b"B", ())].into_iter().collect();
+let mut rz = PrefixZipper::new(b"origin.prefix.", map.read_zipper());
+rz.set_root_prefix_path(b"origin.").unwrap();
+
+rz.descend_to(b"prefix.A");
+assert_eq!(rz.path_exists(), true);
+assert_eq!(rz.origin_path(), b"origin.prefix.A");
+assert_eq!(rz.path(), b"prefix.A");
+<span class="boring">}</span></code></pre></pre>
+<h3 id="overlayzipper"><a class="header" href="#overlayzipper">OverlayZipper</a></h3>
+<p>[<code>OverlayZipper</code>] traverses a virtual trie formed by fusing two other zippers. It combines the path structures of both source zippers, and has configurable value mapping to reconcile the values in the final virtual trie.</p>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span><span class="boring">extern crate pathmap;
+</span>use pathmap::{PathMap, zipper::*};
+
+let map_a: PathMap&lt;&amp;str&gt; = [(b"shared", "from_a"), (b"only_a", "a_value")].into_iter().collect();
+let map_b: PathMap&lt;&amp;str&gt; = [(b"shared", "from_b"), (b"only_b", "b_value")].into_iter().collect();
+
+// Default mapping prefers values from the first zipper
+let mut overlay = OverlayZipper::new(map_a.read_zipper(), map_b.read_zipper());
+
+// Access value that exists in both - first zipper takes precedence
+overlay.descend_to(b"shared");
+assert_eq!(overlay.val(), Some(&amp;"from_a"));
+
+// Access value that exists only in first zipper
+overlay.reset();
+overlay.descend_to(b"only_a");
+assert_eq!(overlay.val(), Some(&amp;"a_value"));
+
+// Access value that exists only in second zipper
+overlay.reset();
+overlay.descend_to(b"only_b");
+assert_eq!(overlay.val(), Some(&amp;"b_value"));
+<span class="boring">}</span></code></pre></pre>
+<h3 id="polyzipper"><a class="header" href="#polyzipper">PolyZipper</a></h3>
+<p>[<code>PolyZipper</code>] is a derive macro that enables creating polymorphic zippers - enum-based zippers that can represent different underlying zipper types and dispatch to the appropriate implementation at runtime. This is conceptually similar to using <code>&amp;dyn</code> trait objects, but with enum-based dispatch.</p>
+<p>The macro automatically generates implementations for most zipper traits ([<code>Zipper</code>], [<code>ZipperMoving</code>], [<code>ZipperIteration</code>], etc.) by dispatching each method call to the appropriate variant. Note that [<code>ZipperForking</code>] is intentionally not implemented, as the mapping between child zipper types and output types is not always straightforward and should be implemented manually when needed.</p>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span><span class="boring">extern crate pathmap;
+</span>use pathmap::{PathMap, zipper::*};
+
+#[derive(PolyZipper)]
+enum MyPolyZipper&lt;'trie, V: Clone + Send + Sync + Unpin = ()&gt; {
+    Tracked(ReadZipperTracked&lt;'trie, 'trie, V&gt;),
+    Untracked(ReadZipperUntracked&lt;'trie, 'trie, V&gt;),
+}
+
+let map: PathMap&lt;&amp;str&gt; = [(b"foo", "value1"), (b"bar", "value2")].into_iter().collect();
+
+// Create a PolyZipper from either variant
+let mut poly_z = MyPolyZipper::from(map.read_zipper());
+
+// Use like any other zipper
+poly_z.descend_to(b"foo");
+assert_eq!(poly_z.val(), Some(&amp;"value1"));
+<span class="boring">}</span></code></pre></pre>
+<h3 id="productzipper"><a class="header" href="#productzipper">ProductZipper</a></h3>
+<p>[<code>ProductZipper</code>] creates a Cartesian product trie by extending each path in the primary trie with the root of the next secondary trie, recursively for all secondary zippers.</p>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span><span class="boring">extern crate pathmap;
+</span>use pathmap::{PathMap, zipper::*};
+
+let primary: PathMap&lt;()&gt; = [(b"base-", ())].into_iter().collect();
+let secondary: PathMap&lt;()&gt; = [(b"nextA-", ()), (b"nextB-", ()), (b"nextC-", ())].into_iter().collect();
+
+let mut pz = ProductZipper::new(primary.read_zipper(), [secondary.read_zipper(), secondary.read_zipper()]);
+
+// Navigate to value in the third factor
+pz.descend_to(b"base-nextB-nextA-");
+assert_eq!(pz.focus_factor(), 2);
+assert!(pz.is_val());
+<span class="boring">}</span></code></pre></pre>
+<h4 id="productzipper-virtual-trie-from-example-above"><a class="header" href="#productzipper-virtual-trie-from-example-above">ProductZipper Virtual Trie from Example Above</a></h4>
+<p align="center">
+  <object type="image/svg+xml" data="images/1.04.00_product_zipper.svg" style="width:50%;"></object>
+</p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="morphisms-to-construct-and-transform-a-trie"><a class="header" href="#morphisms-to-construct-and-transform-a-trie">Morphisms to Construct and Transform a Trie</a></h1>
+<p>GOAT</p>
+<div style="break-before: page; page-break-before: always;"></div><div style="break-before: page; page-break-before: always;"></div><div style="break-before: page; page-break-before: always;"></div><p>GOAT TODO</p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="implementing-a-database"><a class="header" href="#implementing-a-database">Implementing a Database</a></h1>
+<blockquote>
+<p>Behind every database is just somebody else's map structure - Unknown</p>
+</blockquote>
+<p>GOAT: Trie segmentation, schemas, abstracting away the PathMap</p>
+<p>GOAT: Managing indices</p>
+<p>GOAT: permissions (access rights, but also concurrency)</p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="concurrency-and-multi-threading"><a class="header" href="#concurrency-and-multi-threading">Concurrency and Multi-Threading</a></h1>
+<p>GOAT: Certainly a lot to say.  Try to centralize best practices in one place while not repeating too much of what's already in the ZipperHead section.</p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="design-your-encodings-carefully"><a class="header" href="#design-your-encodings-carefully">Design your Encodings Carefully</a></h1>
+<p>GOAT Overview on encoding,</p>
+<p>GOAT Encoding is not just about representation but also about search.  Think through the use cases</p>
+<p>GOAT Paths can be thought of as the conceptual equivalent of an index in a database</p>
+<p>GOAT Overall structural encoding for heterogeneous data; header data, e.g. length prefix</p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="canonical-representations-for-primitive-types"><a class="header" href="#canonical-representations-for-primitive-types">Canonical Representations for Primitive Types</a></h1>
+<p>GOAT: Maybe this doesn't need to be its own section...  But it seems like we'll want to say stuff about primitive encoding that transcends a specific primitive</p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="encoding-for-integers"><a class="header" href="#encoding-for-integers">Encoding for Integers</a></h1>
+<p>GOAT, Query types (eq, gt, lt, etc.)</p>
+<p>GOAT discuss byte count,
+GOAT discuss signed vs unsigned
+GOAT discuss endianness,</p>
+<p>GOAT sample code to make number paths (basially just atoi)</p>
+<p>GOAT populating subtrie with range of numbers having maximal sharing
+GOAT: explanation of why this is useful
+GOAT: sample code to generate sub-trie
+GOAT: sample to use a populated sub-trie to query another trie containing values</p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="encoding-floats"><a class="header" href="#encoding-floats">Encoding Floats</a></h1>
+<p>GOAT, overview of what a float is.  Separate sign bit, exponent field, mantissa (significand) field</p>
+<p>GOAT, Query types (gt, lt, etc.)</p>
+<p>GOAT LP: I haven't given this a ton of thought.  Adam seemed to think it was very involved.  It didn't seem too bad to me, but he's probably right.</p>
+<p>GOAT: Mirror the integer section's overview (what to explain), but with obviously explain the tricky stuff around floats</p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="encoding-point-data-in-low-dimensional-space"><a class="header" href="#encoding-point-data-in-low-dimensional-space">Encoding Point Data in Low-Dimensional Space</a></h1>
+<p>GOAT, Query types (KNN, (count, sum, avg) in bounds, clustering,)</p>
+<p>GOAT, separate indices for each component</p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="efficient-string-and-symbol-representation"><a class="header" href="#efficient-string-and-symbol-representation">Efficient String and Symbol Representation</a></h1>
+<p>GOAT, Query types (exact match. What other queries to DBs offer that isn't a full regex (which requires iteration?))</p>
+<p>GOAT Interning</p>
+<p>GOAT, Intern within another subtrie or map?  In an external structure?</p>
+<p>GOAT, Maybe package up Remy's interning crate stand-alone</p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="indexing-for-partial-and-fuzzy-string-search"><a class="header" href="#indexing-for-partial-and-fuzzy-string-search">Indexing for Partial and Fuzzy String Search</a></h1>
+<p>GOAT, go through different query types</p>
+<p>GOAT make paths from transformed representations</p>
+<p>GOAT case insensitive...
+GOAT substring is done by truncating prefixes
+GOAT symspell for any fuzzy match</p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="discussion-on-map-root-values-get_value-set_value-and-zippers"><a class="header" href="#discussion-on-map-root-values-get_value-set_value-and-zippers">Discussion on Map Root Values, get_value, set_value, and Zippers</a></h1>
+<p>Quite a lot of complexity (and a not-insignificant cost) comes from the outgrowth of the [<code>set_value</code>] / [<code>get_value</code>] API on [<code>PathMap</code>] and the zipper types.  This is because it is possible to call them with a zero-length path or with the zipper focus positioned at the root.</p>
+<p>Conceptually the PathMap abstracts a <code>[CoFree; 256]</code> at each byte in the map.  Which means there is no conceptual location for a root value.  In the implementation it means each PathMap structure also needs to hold and <code>Option&lt;V&gt;</code> in addition to a root node, and each [<code>Zipper</code>] type needs to have a pointer to the root value in addition to the root node.</p>
+<p>This means <code>PathMap</code> structures are bigger in memory and zippers are more expenseive to create, not to mention all the special case code paths dealing with root values.</p>
+<p>Older versions of the code had the concept of rooted and un-rooted zippers, but this was a perennial foot gun and only partially addressed the problem.  It became unworkable with the introduction of the ZipperHead API, and was ultimately removed.</p>
+<h2 id="alternative-redoing-the-public-api-to-rework-value-access"><a class="header" href="#alternative-redoing-the-public-api-to-rework-value-access">Alternative: Redoing the public API to rework value access</a></h2>
+<p>As with many tradeoffs in software, making something simpler in one place often pushes the complexity elsewhere, and this situation is no exception.</p>
+<p>So, let's explore what would be involved getting rid of the <code>root_value</code> (which I am taking as an assumption a priori has very little actual utility beyond making the API behave in a consistent and useable way)</p>
+<p>Beginning with the API, firstly we would need to change the <code>get_value</code> / <code>set_value</code> zipper methods to require a path (or at least a byte), as opposed to simply operating on the focus.  A zero-length path would need to be disallowed and become a usage error leading to an immediate panic.</p>
+<p>But we still need to be able to access a value at every location in the trie (save the absolute map root).  So we would do this by positioning the zipper's focus one level above the location the user needs to access.</p>
+<p>But what how does the user access a value at the root of a zipper (not the map root, but a zipper rooted from a path within the map)?  The zipper would need to be lifted up one byte, but the same problem exists at that level too.</p>
+<p>This becomes tricky when the the [<code>ZipperHead</code>] assigns exclusive paths to zippers.  The only way this can work is if multiple zippers are allowed to be positioned at the same focus path, but able to access exclusive (disjoint) sub-paths below that focus.</p>
+<p>A simplification of that idea is that a given zipper is allowed to access one and only one specific byte below its root position.  This solves the problem, but leads to questions around the correct behavior of the <code>child_mask</code> API, and what should happen if the client attemps to modify an invalid path relative to the zipper's root.</p>
+<p>This still may be preferable to the currently-implemented design however, as it's a more faithful abstraction of the underlying structure and leads to a tighter fast-path</p>
+<h2 id="alternative-2-redo-the-abstract-node-interface-to-change-cofree-assumption"><a class="header" href="#alternative-2-redo-the-abstract-node-interface-to-change-cofree-assumption">Alternative 2: Redo the abstract node interface to change CoFree assumption</a></h2>
+<p>The node contract expressed throught the [<code>TrieNode</code>] trait dictates that a node never holds a value at its root.  Instead the current trait dictates that an associated value is owned by the parent.  However this mismatch is in tension with the external API.</p>
+<p>I think my preferred fix would be to change the trait methods to reflect the implications of values associated with node roots.</p>
+<p>For example, a ByteNode currently is defined (conceptually) as:</p>
+<pre><code class="language-rust  ignore">    pub struct ByteNode&lt;V&gt; {
+        mask: [u64; 4],
+        values: Vec&lt;CoFree&lt;V&gt;&gt;,
+    }
+    pub struct CoFree&lt;V&gt; {
+        rec: Option&lt;TrieNodeODRc&lt;V&gt;&gt;,
+        value: Option&lt;V&gt;
+    }</code></pre>
+<p>Under the new proposal, it'd be defined (conceptually) as:</p>
+<pre><code class="language-rust  ignore">    pub struct ByteNode&lt;V&gt; {
+        root: Option&lt;V&gt;,
+        mask: [u64; 4],
+        values: Vec&lt;ValOrChild&lt;V&gt;&gt;,
+    }
+    pub enum ValOrChild&lt;V&gt; {
+        Val(V),
+        Child(TrieNodeODRc&lt;V&gt;)
+    }</code></pre>
+<h2 id="path-forward"><a class="header" href="#path-forward">Path Forward</a></h2>
+<p>Either of these changes have the promise to greatly simplify the code and probably can reduce zipper movement overheads by a bit (guessing 10% or so since they don't really effect memory coherence or density and those are the big wins).</p>
+<p>I personally believe Alternative 2 is a better option, not least because I think the external API is actually ok as it is and avoiding big changes to that limits the disruption to the internals of PathMap.  However both options imply a massive amount of churn.</p>
+<p>Therefore, I think much more complete fuzz tests are a prerequisite to embarking on either change.</p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="discussion-on-inter-node-references--internal-resource-management"><a class="header" href="#discussion-on-inter-node-references--internal-resource-management">Discussion on Inter-Node References &amp; Internal Resource Management</a></h1>
+<p>The <a href="pathmap::trie_node::TrieNodeODRc">TrieNodeODRc</a> type is used for all inter-node links.  However it currently is just a <code>Arc&lt;dyn TrieNode&lt;V&gt; + 'static&gt;</code> and has a number of undesireable properties.</p>
+<ul>
+<li>It is a 128-bit fat pointer.  Links comprise a substantial amount of the in-memory footprint of the database, so shrinking this to 64 bits will be worth a lot.</li>
+<li>The <code>Arc</code> header in the node structure eats a further 16 bytes.  8 bytes for the weak count which is totally unused, and 8 bytes for the strong count, which probably has a lot more range than we need.</li>
+<li>Having each refcount separate on each node means we need to load the cache line for the node's header (which is often the whole node) into memory in order to check the refcount prior to freeing the node.  Sometimes this means freeing a trie is nearly as expensive as initializing it.</li>
+<li>There is no concept of availability that is separate from the refcount</li>
+</ul>
+<p>Ideally we can solve all of these issues at the same time and lay the ground work for <strong>persistence</strong> (writable on-disk tries) at the same time.</p>
+<h2 id="desiderata"><a class="header" href="#desiderata">Desiderata</a></h2>
+<ul>
+<li>Support for multiple (polymorphic) node data structures.</li>
+<li>Refcounts on each (inter-node) link, and maintain the "clone the pointer to increment the refcount" paradigm.</li>
+<li>Support for the <code>make_mut</code> copy-on-write pattern.  I.e. if a referenced node's refcount is 1, then allow mutation, otherwise clone the node to a new location for mutation.</li>
+<li>Support for multiple "node regions" in which nodes may be referenced and created. (More on node regions in its own section)</li>
+<li>Refcounts stored centrally so reading or modifying them doesn't thrash the cache.</li>
+</ul>
+<p><strong>NOTE(igorm)</strong>: Storing refcounts separately from the node itself requires storing an additional
+pointer (or an index at minimum) for each child.
+My prediction is that any savings from storing it separately will be offset by increasing node or child size by including this pointer. Additionally, it might be difficult to store a freelist of refcounts.
+We can experiment on this, not sure how it goes.
+<strong>LP</strong>: That's certainly not the design I intended to suggest.  A design where a node could point at any arbitrary refcount-storage object, and thus required a pointer, would indeed be very silly.  The design I had in mind would infer the location of the refcount from the node location or pointer.  For example, one idea is to store all refcounts in a section at the head of each NodeBlock.</p>
+<h3 id="nice-to-have-but-ok-if-its-not-possible"><a class="header" href="#nice-to-have-but-ok-if-its-not-possible">Nice to Have, but Ok if it's not possible</a></h3>
+<ul>
+<li>Clean separation between node format code and resource management code.</li>
+</ul>
+<h2 id="proposal-node-regions"><a class="header" href="#proposal-node-regions">Proposal: Node Regions</a></h2>
+<p>Structures to own nodes and track dependencies.  A node region is a <em>logical</em> object responsible for node life cycles, that manifests in the API.</p>
+<h3 id="features-enabled-by-node-regions"><a class="header" href="#features-enabled-by-node-regions">Features Enabled by Node Regions</a></h3>
+<ul>
+<li>
+<p>It should be possible to mmap a file containing nodes, and work with those nodes directly, and create new nodes in the same file if the file is writable.</p>
+</li>
+<li>
+<p>It should also be possible to create new nodes in memory (not backed by a file) that reference nodes from a file. (For example a map that stores intermediate results)</p>
+</li>
+<li>
+<p>It should be possible to copy nodes from memory to a file, and from a file to memory.</p>
+</li>
+</ul>
+<p><strong>NOTE(igorm)</strong>: what happens if we try to copy in-memory nodes that reference nodes on file?
+<strong>LP</strong>: It depends on where we are copying them to (The destination region).  Before going through all the cases, I want to be clear on the distinction between copy (deep copy) and graft (create shallow reference).  I also want to establish that I see node region dependencies as being transitive.  i.e. if A depends on B, and B depends on C, then A also inherits a dependency on C.</p>
+<p>The algorithm must proceed recursively from the source node.  Each time a node that resides in a region that is part of the destination region's dependencies is encountered, a simple reference is enough.  However if the node resiges in a foreign region (not in the dest region's dependencies) then a deep copy is needed, to copy the node to the destination region.</p>
+<p>In the shallow graft-by-reference case, no recursive descent is needed.  When a deep copy occurs, each child node is visited and, depending on where it resides, it is either referenced or copied.</p>
+<ul>
+<li>It should be possible to work with multiple files at the same time, and potentially create in-memory structures that reference nodes in multiple files.</li>
+</ul>
+<h3 id="design-ideas-for-node-regions"><a class="header" href="#design-ideas-for-node-regions">Design Ideas for Node Regions</a></h3>
+<ul>
+<li>
+<p>Each node region is an object that handles its own resource management.  (Tracks all refcounts, Owns memory that stores all nodes).</p>
+</li>
+<li>
+<p>Some portion of a <code>TrieNodeODRc</code> smart pointer would point to a node region, and some other part of the pointer would identify the node within the region.</p>
+</li>
+<li>
+<p>A node region can have dependencies on other node regions, which are created when a graft or similar operation makes a cross-region node reference.  There is something like an <code>Arc</code> that keeps a region from deallocating / closing if one if its dependennt regions is still active.</p>
+</li>
+<li>
+<p>Node regions have properties that determine the behavior of operations that create references (graft-like operations).  For example, a file-backed region could not reference a node in a volatile memory region, so a graft-like operation would force a copy.  On the other hand a volatile in-memory region could reference a node in a file region.</p>
+</li>
+</ul>
+<p>It should probably be possible to inspect any node at runtime to determine its region.  To avoid bloating the node storage excessively, this would probably be accomplished using a global table of regions, and then we could either put a field on a NodeBlock or potentially use some of the space bits of the TrieNodeODRc pointer to specify which node_region a given node belongs to.</p>
+<p>In addition to nodes, it is also necessary to track node region associations for maps and zippers for several reasons. Primarily, it may be necessary to create new nodes in different regions from the source.  For example when making writable copies of nodes on a read-only medium.  Also the empty node pointer is a sentinel constant, and therefore not associated with any region.</p>
+<h3 id="types-of-node-regions"><a class="header" href="#types-of-node-regions">Types of Node Regions</a></h3>
+<ul>
+<li>
+<p>A Transient Region does not track its nodes and thus does not have the ability to cleanup individual nodes.  It is used for temporary storage of nodes for intermediate operations.  Freeing a Transient Region can be done by dropping all of the backing memory.  <strong>CAVEAT</strong> Non-<code>Copy</code> value types will cause a problem with Transient Regions.  We either need to forbid non-<code>Copy</code> value types from Transient Regions, or engineer a values table that permits dropping of values.</p>
+</li>
+<li>
+<p>A Memory Region is intended to be long-lived, but not file-backed.  Individual nodes in a Memory Region can be freed, making room for new future nodes.  An entire Memory Region can be freed by dropping the backing memory (if the value type is <code>Copy</code>), but a more common usage patterns will be to have one persistent Memory Region for the life of the program.</p>
+</li>
+<li>
+<p>As the name suggests, a File Region is backed by a file.  We may want read-write and read-only flavors of File Regions.  TBD</p>
+</li>
+</ul>
+<h4 id="inter-region-dependencies-allowed"><a class="header" href="#inter-region-dependencies-allowed">Inter-Region Dependencies Allowed</a></h4>
+<div class="table-wrapper"><table><thead><tr><th>X -&gt; Y</th><th>Transient</th><th>Memory</th><th>File</th></tr></thead><tbody>
+<tr><td>Transient</td><td>√</td><td>√</td><td>√</td></tr>
+<tr><td>Memory</td><td></td><td>√</td><td>√</td></tr>
+<tr><td>File</td><td></td><td></td><td></td></tr>
+</tbody></table>
+</div>
+<p>In English: "Any region can depend on a file region (and reference its nodes).  A file region can only reference nodes within itself."</p>
+<h3 id="node-regions-and-allocators"><a class="header" href="#node-regions-and-allocators">Node Regions and Allocators</a></h3>
+<p>When the <code>nightly</code> feature is enabled, it is now possible to use PathMap with custom allocators.  In concept, a node region is an extension of the allocator concept, so the right design is probably to forego the <code>_in</code> flavors of the various methods that take an allocator and pass a node region to the PathMap methods instead.  Then a node region could be backed by a custom allocator.</p>
+<p>However, the pattern that is pervasive throughout the Rust stdlib, i.e. making the Allocator an optional type parameter with a default value, may not be quite right for node regions.  The Rust type system could enforce that a hybrid object isn't created; for example it could prevent the creation of a new map by joining together two maps with different allocators.  However, this use case is actually desirable for node regions, and therefore the region dependency needs to be maintained and checked at runtime.</p>
+<p>Mixing allocators within the same map, on the other hand, is likely to lead to nothing but pain &amp; UB.  So if a region implied an allocator that would be a problem.  Currently the types are configures so it just isn't possible to perform operations that would cause nodes from different allocators to mingle.</p>
+<p>So, it's an open question what the relationship between allocators and regions needs to be.  The most sensible idea seems to me that allocators are checked at compile time, node regions are checked at runtime, and the type system would enforce that allocators are never mingled.  The alternative implementation would involve dispatching to allocators dynamically, which sounds like a terrible idea for many reasons.</p>
+<h2 id="proposal-node-blocks"><a class="header" href="#proposal-node-blocks">Proposal: Node Blocks</a></h2>
+<p>Structure that lays out multiple nodes in a contiguous block of memory.  A node block is a physical object that is not visible at the API level.   A node region could use a single node block, or be composed of multiple node blocks.</p>
+<p>A node block would have:</p>
+<ul>
+<li>Partial paths and node information for multiple nodes</li>
+<li>A table of owned values</li>
+<li>A table of external (links outside the node block) links</li>
+</ul>
+<p>Internal links, linking nodes within the node block to other nodes within the same block, could take the form of simple indices, as there may be no need to bump the refcount, and can be heavily compressed; perhaps 8 bits would be enough to describe any value, external link, or internal node within a 4K block.</p>
+<p><strong>NOTE(igorm)</strong>: there's an alternative that we can we pursue: use a custom allocator in each node region, which would be transparent over the API. i.e. allocate a specific node type.
+As for having pointers within blocks, I don't know a good strategy (and I don't know if it exists) to separate nodes into blocks, such that they're densely linked to each other.
+I'd have to find/make an algorithm to see if this is even possible.
+Intuitively, it seems the <em>optimal</em> distribution of nodes is NP-hard,
+greedy solutions are potentially many times worse, and maintaining the distribution of nodes while editing the tree/graph (specifically adding+removing nodes) is an unsolved problem.</p>
+<blockquote>
+<p>...use a custom allocator in each node region.
+<strong>LP</strong>: I did several days worth of work on an ultimately abandoned a custom allocator at the beginning of this year.  I had 2 reasons for leaving it.  A. the rust allocator API isn't stable, and it's actually churning pretty rapidly.  For example the <a href="https://crates.io/crates/allocator-api2">allocator-api2</a> crate is kinda bit rotten already.  But the bigger reason was B. I felt like the custom allocator approach only solved some of the problems / features outlined in this document, and avoiding the memory allocator paradigm altogether is probably where we want to get to to ultimately achieve all of the features.</p>
+</blockquote>
+<blockquote>
+<p>I don't know a good strategy...
+<strong>LP</strong>: I'll diagram up what I have in mind and we can discuss where it might fail.  We don't need <em>optimal</em>, just good enough, and we have an existence proof in the system allocator (or jemalloc) that something workable is possible.  The other point is that usage patterns will play a big role in efficiency.  It will certainly be possible to fragment the node blocks badly.  Especially when we layer in the requirement for atomic updating and robustness against write failure.</p>
+</blockquote>
+<blockquote>
+<p>maintaining the distribution of nodes while editing the tree/graph (specifically adding+removing nodes) is an unsolved problem
+<strong>LP</strong>: This will be partially ameliorated by in-memory regions.  This lets the implementation skip the writing of a lot of the intermediate work.  It is certainly still a problem that requires careful consideration.  I think there are a lot of good ideas in the design of <a href="https://en.wikipedia.org/wiki/Lightning_Memory-Mapped_Database">LMDB</a></p>
+</blockquote>
+<h3 id="open-questions"><a class="header" href="#open-questions">Open Questions</a></h3>
+<ul>
+<li>Do refcounts live with node blocks, or somewhere else?  If they live with node blocks, how do we make sure that circular references between blocks don't prevent deallocation?</li>
+</ul>
+<p><strong>NOTE(igorm)</strong>: I think this is not possible to do (1) using purely reference counting (2) FAST (3) in generic case.
+The alternative is to have a garbage collector of some sort.</p>
+<p>Let's look at the following tree:</p>
+<pre><code class="language-txt">a - b - c
+  \ d - e
+</code></pre>
+<p>if you have references to <code>c,d</code>, <code>b,e</code>, and graft <code>d</code> onto <code>c</code>, then <code>b</code> onto <code>e</code>,
+this will create the following graph:</p>
+<pre><code class="language-txt">a - b - c
+ \    X
+  \ d - e
+</code></pre>
+<p>which has a circular path <code>abedc(b)</code>. It seems to me that detecting this loop is not possible without visiting all subtrees of <code>b</code> and <code>d</code> when they get grafted.</p>
+<p><strong>LP</strong>: Circular references at the node level are illegal, so this is not a problem.  Without that behavior we could get infinite paths, and break our isolation guarantees, and a bunch of other horrible things.  So, if you performed those operations described above, here is what would happen...</p>
+<blockquote>
+<p>graft <code>d</code> onto <code>c</code>
+This leads to:</p>
+</blockquote>
+<pre><code class="language-txt">a - b - c
+ \    /
+  \ d - e
+</code></pre>
+<blockquote>
+<p>then <code>b</code> onto <code>e</code>
+Will cause a copy-on-write of <code>d</code> and <code>e</code>, leading to"</p>
+</blockquote>
+<pre><code class="language-txt">a - b - c - d - e
+ \   ^------&lt;.
+  \ d' - e' -^
+</code></pre>
+<p>My fear of circular references was referring to circularity at the node-block level.  Although I think there is a credit scheme that can fix this too.  Although I haven't fully thought it through yet.</p>
+<p><strong>LP</strong>: For resource management, we may well want something that looks more like a GC than straight reference counts.  However, we will still need the refcounts on the nodes (or at least an atomic <code>is_shared</code> field) because that is a critical part of the copy-on-write semantic used to maintain structural sharing in the trie.  Before writing off refcounts entirely,</p>
+<h3 id="proposal-for-action"><a class="header" href="#proposal-for-action">Proposal for action</a></h3>
+<ol>
+<li>We need a set of benchmarks <em>and</em> metrics to optimize for.
+Mork has a few benchmarks, and it would be nice to include some which measure deallocation.</li>
+<li>As for additional metrics, we could measure the memory per node/path.</li>
+<li>We can implement a set of cheap experiments:</li>
+</ol>
+<ul>
+<li>
+<p>replace global allocator with never-freeing allocator</p>
+<ul>
+<li>What will we learn from this experiment?  Are you thinking you want to separate how much of the time spent in cleanup is time spent with refcount check-and-decrement, vs. how much is simply freeing the allocations?</li>
+</ul>
+<p>Many of the more complex tests and benchmarks will <code>forget</code> the maps.  And it does result in instant "cleanup".  However if we implement a NodeBlock approach, we get both centralized refcounts and big contiguous allocations, so it will cut both costs.</p>
+</li>
+<li>
+<p>replace <code>Arc</code> with <code>Asc</code></p>
+<ul>
+<li><code>Asc</code> is probably worth a test.  I did a prototype last year based on <a href="https://crates.io/crates/triomphe">triomphe</a>, and it actually got slower in spite of losing the weak counts, likely because of some of the pointer metadata not being available without the unstable APIs.</li>
+</ul>
+<p>My main hesitation here was just that I felt like addressing all the issues holistically is going to ultimately be less work and lead to a simpler and better-factored system.  For example the <code>ODRc</code> is an <code>&amp;dyn</code> ptr, but I think there are probably only 8 or 16 different node types we actually need to support, so I think we can probably find 3 or 4 bits out of the 64 to use as a tag.  What we definitely don't want to do is a double-indirection (i.e. <code>&amp;TaggedNodeRef</code>), so moving away from <code>&amp;dyn</code> should happen at the same time as moving to a different smart-pointer type.</p>
+</li>
+<li>
+<p>track allocated memory and created nodes, see the distribution</p>
+<ul>
+<li>Right.  I'm imagining different <code>NodeBlock</code> formats will exist for different purposes.  We could even support native <code>NodeBlock</code> formats for some data file formats (not JSON because it doesn't contain lengths and offsets, but maybe <a href="https://github.com/beve-org/beve">beve</a>)</li>
+</ul>
+</li>
+<li>
+<p>record profiling information during benchmarks and see differences</p>
+<ul>
+<li>100% agreed.  The <code>counters</code> feature provides a bit of that.  It's pretty ad-hoc and gets dusted off for each experiment when we want to run it.  But I'm definitely open to creating more tools and a better framework for the tools we want.</li>
+</ul>
+</li>
+</ul>
+<ol start="4">
+<li>instead of having refcounting, we could have a GC of some sort.</li>
+</ol>
+<ul>
+<li>Yes.  This is an option we shouldn't discount.</li>
+</ul>
+<h1 id="specific-format-proposals"><a class="header" href="#specific-format-proposals">Specific Format Proposals</a></h1>
+<h2 id="pointer-structure"><a class="header" href="#pointer-structure">Pointer Structure</a></h2>
+<p>The new TrieNodeODRc would be a 64-bit type.  In that we want to encode the following:</p>
+<ul>
+<li>type_tag: 3 bits.  Which code path to use to interpret the node.</li>
+<li>block_addr: 44 bits (could be made smaller if necessary, by imposing restrictions on the computer / operating system architecture).  The pointer to any valid 4K node block in the user address space can be reconstructed from this field. See https://github.com/irrustible/ointers/blob/main/src/lib.rs for details and code pertaining to this.</li>
+<li>node_id: 7 bits.  An id of a node, used to interpret the node's location within a block.  Usually corresponds to a node block chunk index.</li>
+<li>spare: 10 bits.  Currently unused, by may permit tries that span multiple computers in the future.</li>
+</ul>
+<pre><code class="language-txt">       ┌07     ┌0F     ┌17     ┌1F     ┌27     ┌2F     ┌37     ┌3F
+----------------------------------------------------------------
+
+Precise layout TBD
+</code></pre>
+<h2 id="nodeblock-format"><a class="header" href="#nodeblock-format">NodeBlock Format</a></h2>
+<p>A NodeBlock would be a 4KB aligned block of memory.  It would contain the following:</p>
+<ul>
+<li>
+<p>ref_counts_table:  96 x 4-Bytes = 384 Bytes.  A ref-count for each node (each chunk) in the block.  4 Bytes seems like the right size for a refcount.  That would provide a saturating (race-proof with relaxed access) counter up to 2 billion.  An extreme minority of nodes will have &gt;2B referencers so saturation will almost never happen.  Therefore, 8 Bytes is overkill; on the other hand 2 Bytes = only 32K before saturation occurs, which could be quite common.</p>
+</li>
+<li>
+<p>payload_meta_table: 16 Bytes.  Stores 1 occupied bit per slot in the <code>payloads_table</code>.</p>
+<p>GOAT OUTDATED.  IGNORE THIS PARAGRAPH.  IT's BETTER IF NODES STORE THE KEY-OR-VAL info inside the individual chunk formats * payload_meta_table: 32 Bytes.  Stores 2 bits per slot in the <code>payloads_table</code>.  1 bit for whether the slot is occupied, and 1 bit for whether it is a value or an external link.  We <em>could</em> increase the <code>payloads_table</code> capacity by an additional value by skipping the "value or link" bitmask, and instead couning links from 0 up, and values from MAX down, and then only storing the (8-bit) index where values switch to links.  However this increases the expsense of finding an empty slot and determining whether a given payload_ref is a value or a link.</p>
+<p>GOAT OUTDATED. IGNORE THIS PARAGRAPH.  THE REFCOUNTS CAN DOUBLE AS OCCUPIED MARKER. * chunks_meta_table: 16 Bytes.  Stores 1 occupied bit per slot in the <code>chunks_table</code>.</p>
+</li>
+<li>
+<p>payloads_table: 126 * 8-Bytes = 1008 Bytes.  Stores external links inter-mixed with values.  External links are full 64-bit TrieNodeODRc pointers.  Values are either the value type stored natively, if <code>V</code> is <code>Sized &lt; 64 bits</code> or another TBD indirection to a key-value store or external allocation.</p>
+</li>
+<li>
+<p>chunks_table: 84 * 32-Bytes = 2688 Bytes.  Blocks of memory representing the nodes themselves.  Layout depends on the respective Chunk Format.</p>
+</li>
+</ul>
+<h3 id="discussion"><a class="header" href="#discussion">Discussion</a></h3>
+<p>A NodeBlock is full when it runs out of either chunks or payloads.</p>
+<p>The ratio of chunks-to-payloads can be changed depending on what we find when encoding the data.</p>
+<p>We may determine there is a locality benefit to interleaving payload table entries and chunks within a block.  Specifically in the case where we are traversing "through" a block, e.g. in a descend operation.  We might only want to load a single chunk from a block, and if the payload(s) referenced by that chunk were in the same cache line then it would limit the number of fetches.</p>
+<p>Deallocating node blocks may best be done with a GC algorithm, because, while we can prove nodes will not create circular references, we cannot prove the same thing about node blocks.  If we do go with the GC route, we may want to move the <code>child_or_value</code> flags from the individual chunks to a central location in the node block, in order to know which payload entries represent links to other blocks that need to be marked for GC.</p>
+<h1 id="payloadref"><a class="header" href="#payloadref">PayloadRef</a></h1>
+<p>A <code>PayloadRef</code> is an 8-bit type used within a Chunk Format, that either refers to another chunk within the same node block (local link) or a slot within the <code>payloads_table</code> (external link or value).</p>
+<p>The simplest scheme would be for the high bit of a <code>PayloadRef</code> can indicate a local link if set, and an external link or value if not set.  Then the remaining 7 bits becomes an index in either the <code>chunks_table</code> or the <code>payloads_table</code>.  If we end up wanting more than 128 slots in the <code>payloads_table</code>, we can compare the 8-bit value against another constant, and subtract that constant to turn the <code>PayloadRef</code> into an index.</p>
+<p>A <code>PayloadRef</code> can have several sentinel values.  These specific values were chosen to avoid interference with valid mappings onto indices in the other tables.  If those tables change size, we can tweak these sentinels.</p>
+<ul>
+<li>
+<p><code>ZERO_SIZED_VALUE = 0x7F</code>  Means "zero-size value exists here", and saves the need to actually fetch anything from the <code>payloads_table</code>.</p>
+</li>
+<li>
+<p><code>NULL = 0xFF</code>  Means no "payload or value exists here".  Can be useful to encode information within a ChunkFormat.</p>
+</li>
+</ul>
+<h2 id="byteunsaturated-chunk-format"><a class="header" href="#byteunsaturated-chunk-format">ByteUnsaturated Chunk Format</a></h2>
+<p>The <code>ByteUnsaturated</code> format represents a location in the trie, with up to 24 descending children, preceded by up to 4 straight prefix path bytes.</p>
+<p>The prefix path bytes address a common pattern observed in the data where large fan-outs are often preceeded by reasonably straight paths.  For example this happens because a given encoding might construct paths to represent <code>key = value</code>, and a common <code>key</code> might have many different <code>values</code> branching from a constant prefix formed from <code>key</code>.  Or, for example <code>tag</code> data, such as arity markers, will manifest as low-variance prefixes.</p>
+<p>The <code>ByteUnsaturated</code> format spans 2 32-Byte contiguous chunks, with the <code>child_mask</code> field occupying the entire second chunk.</p>
+<p>Fields:</p>
+<ul>
+<li>
+<p>common_header: <code>u8</code> = 1 Byte.  3-bits of tag, 3 bit integer to indicate the used length of <code>prefix_path</code>. <code>has_root_val</code> flag, and <code>saturated_ff_val_or_child</code> flag.</p>
+</li>
+<li>
+<p>val_or_child_bitfield: 24-element bitfield = 3 Bytes.  Indicates whether each payload in <code>payloads</code> is a value or a link.</p>
+</li>
+<li>
+<p>prefix_path: <code>[u8; 4]</code>, 4 Bytes.  Provides a short prefix path between the node's root and the multi-branching location.</p>
+</li>
+<li>
+<p>payloads: <code>[PayloadRef; 24]</code>, 24 Bytes.  References to all child links or values contained within the node.  If the node contains a root value (<code>has_root_val == 1</code>), it will be stored in <code>payloads_table[23]</code></p>
+</li>
+<li>
+<p>child_mask: <code>ByteMask</code>, 32 Bytes.  Contains the bitfield that will be returned by <code>child_mask</code></p>
+</li>
+</ul>
+<h3 id="discussion-1"><a class="header" href="#discussion-1">Discussion</a></h3>
+<p>QUESTION: We can trade a few prefix path bytes for payload table slots or vice versa, depending on what the data tells us.</p>
+<p>QUESTION: Do we want to stash the number of utilized slots in <code>payloads</code>?  Allows for fast paths for a few functions that would otherwise require 4 <code>popcnt</code> operations (or a 256-bit compare in the case of <code>is_empty</code>).  But we'd need to give up a child or a path prefix byte to get it.</p>
+<p>QUESTION: We might want a "medium-saturated" format that could store up to 55ish or 88ish children before going all the way to a saturated node.  Depending on the utilization we find.</p>
+<h2 id="bytesaturatedhead-chunk-format"><a class="header" href="#bytesaturatedhead-chunk-format">ByteSaturatedHead Chunk Format</a></h2>
+<p>The <code>ByteSaturatedHead</code> format is needed to represent a fully saturated byte node.  One issue with a straightforward format in the same spirit as the others, however, is that a single saturated location (i.e. a location at which all or most children are occupied) will exceed the capacity of the <code>NodeBlock</code>'s <code>payloads_table</code> entries.  Therefore the chunk format needs to store the full 64-bit values or <code>TrieNodeODRc</code> links.  Also, to avoid the nasty requirement to copy and reformat large amounts of data in order to add or remove children in the middle of a heavily saturated node, a single logical node can be broken up across multiple chunk formats.</p>
+<p>A <code>ByteSaturatedHead</code> chunk begins life as a <code>ByteUnsaturated</code> chunk, and has all the same fields.  However, when it needs to be upgraded to a <code>ByteSaturatedHead</code>, the payloads are migrated from the <code>NodeBlock</code> into new <code>ByteSaturatedBody</code> nodes, and the <code>payloads</code> field in this <code>ByteSaturatedHead</code> node is updated to reference the new <code>ByteSaturatedBody</code> chunks.</p>
+<p>Allocation can be skipped for <code>ByteSaturatedBody</code> chunks that have no set values.  Given the fact that encoding algorithms often cluster values together (i.e. integers, printable ascii, etc.) it has been observed to be common to have large runs of unused children even for nodes that have 60+ children.</p>
+<p>Mapping from a set bit in the <code>child_mask</code> to a location of a child node or value is acomplished with the following algorithm:</p>
+<pre><code class="language-rust  ignore">if (byte &amp; 0xF) != 0xF {
+  let body_node = get_node_from_payload_ref(self.payloads[byte &gt;&gt; 4]);
+  let (body_node, idx) = (body_node, byte &amp; 0xF);
+  body_node.payloads[idx]
+} else {
+  let idx = self.payloads[byte &gt;&gt; 4];
+  if idx != 0xF {
+    let body_node = get_node_from_payload_ref(self.payloads[16]);
+    body_node.payloads[idx]
+  } else {
+    let is_child = self.header.get_bit(saturated_ff_val_or_child);
+    get_child_or_value_from_payload_ref(self.payloads[17], is_child);
+  }
+}</code></pre>
+<h2 id="bytesaturatedbody-chunk-format"><a class="header" href="#bytesaturatedbody-chunk-format">ByteSaturatedBody Chunk Format</a></h2>
+<p>A <code>ByteSaturatedBody</code> spans 4 continguous chunks and can represent 15 child nodes.  A <code>ByteSaturatedBody</code> is <strong>always</strong> part of one and only one <code>ByteSaturatedHead</code>, and therfore its <code>refcount</code> must be 1.  Otherwise it indicates a bug.</p>
+<p>A <code>ByteSaturatedBody</code> contains the following fields:</p>
+<ul>
+<li>
+<p>payloads: <code>[ValOrChild; 15]</code> = 120 Bytes.  Links to 15 full values or full <code>TrieNodeODRc</code> nodes.</p>
+</li>
+<li>
+<p>metadata: 15-element bitfield = 2 Bytes.  Stores a bit indicating whether each payload is a value or a child.</p>
+</li>
+<li>
+<p>usused: 6 Bytes.  Could contain an <code>active</code> bitfield, used for debug asserts.  Otherwise unused, for now.</p>
+</li>
+</ul>
+<h3 id="discussion-2"><a class="header" href="#discussion-2">Discussion</a></h3>
+<p>An alternative implementation is to break a <code>ByteSaturatedBody</code> into 4 non-contiguous 32-Byte section chunks, and use the usused bytes in section 0 to specify the location of sections 1..3.  This is equally dense, but trades the requirement to find contiguous 4-byte chunks for extra indirection.</p>
+<p><code>ByteSaturatedBody</code> chunks are the only place aside from a <code>NodeBlock</code>'s <code>payloads_table</code> where references to another node can be stored.  This means a GC on node blocks needs to be aware of them in order to function, which probably means we need to make a not block aware of all the chunks slots that represent <code>ByteSaturatedBody</code> chunks.  Maybe this could be done with a sentinel value in the associated <code>ref_counts</code>.</p>
+<h2 id="straightpath-chunk-format"><a class="header" href="#straightpath-chunk-format">StraightPath Chunk Format</a></h2>
+<p>The <code>StraightPath</code> format is the most efficient way to represent a long uninterrupted path.  It packs 29 key bytes into a single 32 Byte chunk with the following fields.</p>
+<ul>
+<li>
+<p>common_header: <code>u8</code> = 1 Byte.  3-bits of tag, Bit 3 == <code>end_is_used</code>, Bit 4 == <code>end_val_or_child</code>, Bit 5 == <code>has_root_val</code> (only needed once the changes described in [A.0001_map_root_values.md] are implemented.), Bits 6 &amp; 7 = <code>unused</code>.</p>
+</li>
+<li>
+<p>length: 1 Byte.  Bits [0..5] == <code>path_len</code>.</p>
+</li>
+<li>
+<p>end_payload: <code>PayloadRef</code>, 1 Byte.  The payload at the end of the path.</p>
+</li>
+<li>
+<p>path_bytes: <code>[u8; 29]</code>.  The segment of the key.  If the <code>has_root_val</code> flag is set, then <code>path_bytes[28]</code> is reinterpreted as the root value <code>PayloadRef</code>.</p>
+</li>
+</ul>
+<h3 id="discussion-3"><a class="header" href="#discussion-3">Discussion</a></h3>
+<p>QUESTION: Should we allow the <code>end_payload</code> space to be used as an extra path byte if <code>V</code> is a zero-sized type?  We can use the <code>end_is_used</code> flag to distinguish a dangling path from a value.</p>
+<h2 id="louds-chunk-format"><a class="header" href="#louds-chunk-format">LOUDS Chunk Format</a></h2>
+<p>The <code>LOUDSChunkFormat</code> format represents a subtree with up to 8 payloads, with up to 18 total path bytes, arranged throughout the tree.  A crate to interpret the LOUDS bit strings can be found here: https://crates.io/crates/louds-rs.  I don't know how efficient that crate is, but it's probably a good starting point.</p>
+<p>The format consists of the following fields packed into a single 32 Byte chunk.</p>
+<ul>
+<li>
+<p>common_header: <code>u8</code> = 1 Byte.  3-bits of tag, flag = <code>has_root_val</code>, 4-bits of <code>unused</code>.</p>
+</li>
+<li>
+<p>path_bytes: <code>[u8; 18]</code>, 18 Bytes.  A 1-1 mapping with nodes encoded in the <code>louds_bit_string</code></p>
+</li>
+<li>
+<p>endpoint_metadata: An 8-element bitfield = 1 Byte.  Each bit in this bitfield indicates whether the associated endpoint is a value or a link.</p>
+<p>GOAT OUTDATED.  IGNORE THIS PARAGRAPH endpoint_metadata: 8 2-bit tags = 2 Bytes.  Each tag encodes one of the following meanings: <code>[val, link, both, root]</code>, from which a mapping between an end-point in the LOUDS structure and an index in endpoints_table can be derived.  A <code>val</code> or <code>link</code> tag means 1 idx in <code>endpoints_table</code> is occupied; a <code>both</code> tag means 2 are occupied.  Therefore, the mapping function needs to take the whole <code>endpoint_metadata</code> <code>u16</code> into account, however this can be done cheaply with some bitwise arithmatic and a LUT.</p>
+</li>
+<li>
+<p>louds_bit_string: <code>[u8; 4]</code>, 4 Bytes.  A LOUDS bit string representing the structure of the subtrie.</p>
+</li>
+<li>
+<p>endpoints_table: <code>[PayloadRef; 8]</code>, 8 Bytes.  Stores the PayloadRefs for the values or links associated with each endpoint in the LOUDS tree.  If <code>has_root_val</code> is set, then the PayloadRef pointing to the root value will be stored at <code>endpoints_table[7]</code>.</p>
+<p>GOAT OUTDATED.  IGNORE THIS PART.  If <code>endpoint_metadata[0] == root</code>, then <code>endpoints_table[0]</code> will be a value associated with the root (zero-length path), once the changes described in [A.0001_map_root_values.md] are implemented.</p>
+</li>
+</ul>
+<h3 id="discussion-4"><a class="header" href="#discussion-4">Discussion</a></h3>
+<p>QUESTION: The format described above does not allow values to be expressed along the path, only at path endpoints, with the root being a special case.  However, we could modify the LOUDS format to encode values as virtual children that don't get their own path bytes.  The limited experimentation I have done make me thing this is more complicated, but perhaps I am wrong.</p>
+<p>QUESTION: Do we want to sacrifice a little bit of capacity for some pre-computed information that would speed up access without parsing the whole <code>louds_bit_string</code>?</p>
+<p>QUESTION: Should we encode the existance of a root value in the <code>louds_bit_string</code>, rather than the <code>endpoint_metadata</code>?  It takes zero space in the <code>endpoint_metadata</code>.</p>
+<p>QUESTION: Do we need the length (in bits) of the <code>louds_bit_string</code>?  It looks like we can infer it from the last endpoint node having no children.  But perhaps there is an optimization to knowing the length.</p>
+<p>QUESTION: We could represent the bit_string in a depth-first encoding, rather than LOUDS' breadth-first.  This will make traversal more efficient at the cost of making computing a child mask more expensive.  My feeling is that LOUDS' breadth-first encoding probably wins.  But we'd need to try some experiments.</p>
+<h3 id="examples-of-the-louds-chunk-format"><a class="header" href="#examples-of-the-louds-chunk-format">Examples of the LOUDS Chunk Format</a></h3>
+<p>Example 1: Pair</p>
+<pre><code class="language-txt">(h)
+ |-----+
+(e)   (o)
+ |     |
+(l)   (w)
+ |     |
+(l)   (d)
+ |     |
+(o)   (y)
+
+path_bytes: [h, e, o, l, w, l, d, o, y]
+endpoint_metadata: [link, val, ...]
+endpoints_table: [Link_o, Val_y, ...]
+louds_bit_string: `1,0 | 1,1,0 | 1,0 | 1,0 | 1,0 | 1,0 | 1,0 | 1,0 | 0 | 0`
+</code></pre>
+<h2 id="pair-chunk-format"><a class="header" href="#pair-chunk-format">Pair Chunk Format</a></h2>
+<p>Probably unneeded, as it only allows for a handful more path bytes above the LOUDS format.  A dedicated pair format could support a path length up to 29 bytes in total, while the LOUDS format is limited to 19 path bytes.  But a pair format probably doesn't have much reason to be, between the flexibility of the LOUDS format, and the simplicity of the StraightPath format.</p>
+<h2 id="star-chunk-format"><a class="header" href="#star-chunk-format">Star Chunk Format</a></h2>
+<p>A format appropriate for zero-sized V types, able to express dangling paths or paths terminating in values with only 2 bits-per-path.</p>
+<p>GOAT TODO...  We should probably measure whether a Star node would ever get used.  In addition to identifying other node formats we could design to address frequently observed patterns.</p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="separation-of-algebraic-policy-from-value-type"><a class="header" href="#separation-of-algebraic-policy-from-value-type">Separation of algebraic policy from value type</a></h1>
+<p>Problems with current design.</p>
+<p>Proposal</p>
+<h2 id="values-policy"><a class="header" href="#values-policy">Values policy</a></h2>
+<h2 id="subtrie-policy"><a class="header" href="#subtrie-policy">Subtrie policy</a></h2>
+<p>octree example</p>
+<p>Restrict &amp; restricting as meet policies</p>
+<h3 id="invalidated-assumptions"><a class="header" href="#invalidated-assumptions">Invalidated Assumptions</a></h3>
+<h4 id="commutativity"><a class="header" href="#commutativity">Commutativity</a></h4>
+<p>Meet and join are assumed to be commutative, and therefore some implementations simply flip the order of arguments for code reuse.</p>
+<h4 id="strict-increase--decrease"><a class="header" href="#strict-increase--decrease">Strict increase / decrease</a></h4>
+<p>Several parts of the code currently make the assumption that join will strictly increase the number of elements / size of a trie, and likewise meet and subtract will strictly reduce it.  Neither of these assumptions hold with configurable policies.</p>
+<h2 id="open-questions-1"><a class="header" href="#open-questions-1">Open Questions</a></h2>
+<h3 id="is-the-value-policy-separate-from-the-subtrie-policy-or-an-argument-to-it"><a class="header" href="#is-the-value-policy-separate-from-the-subtrie-policy-or-an-argument-to-it">Is the value policy separate from the subtrie policy, or an argument to it?</a></h3>
+<p>GOAT</p>
+<h3 id="are-join-and-meet-and-subtract-still-fundamentally-different"><a class="header" href="#are-join-and-meet-and-subtract-still-fundamentally-different">Are join and meet (and subtract) still fundamentally different?</a></h3>
+<p>Do we need a separate API for a join policy, meet policy, and subtract policy?  Or is every operation with the same argument signature just a policy?  with a single set of entry-points on the zippers (and on PathMap) to perform that operation?</p>
+<h3 id="is-there-an-ergonomics-reason-to-keep-policy-types-separate"><a class="header" href="#is-there-an-ergonomics-reason-to-keep-policy-types-separate">Is there an ergonomics reason to keep policy types separate?</a></h3>
+<p>Even if we conclude that it is only the function signature that differentiates policies, it still sounds mind-meltingly-wrong to do something silly like using a join subtrie policy with a meet value policy.  So should the API have type-level opinions about this?</p>
+<h3 id="is-policy-the-right-word-or-have-we-come-full-circle-back-to-lattice"><a class="header" href="#is-policy-the-right-word-or-have-we-come-full-circle-back-to-lattice">Is "policy" the right word? Or have we come full circle back to "lattice"?</a></h3>
+<p>That's the question.  Do we need more terminology?</p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="scouting-write-zipper"><a class="header" href="#scouting-write-zipper">Scouting write zipper</a></h1>
+<h2 id="the-problem"><a class="header" href="#the-problem">The problem</a></h2>
+<p>Current WriteZipper movement changes the trie more than is necessary.  For example, descending a WZ past a share point will cause the in-memory nodes to become preemptively unique even before any chamges are made through the methods that would be expected to modify the trie.</p>
+<p>The reason for this is that the trie keeps a stack of mutable node references, and obtaining one of them requires calling <code>make_mut</code> on the <code>TrieNodeODRc</code>.</p>
+<h3 id="example-5"><a class="header" href="#example-5">Example</a></h3>
+<p>Adam asks: "Why is re-traversal necessary?  Why can't we just coerce the read-ptr to a write ptr?"</p>
+<p>Consider the trie produced by this code:</p>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span><span class="boring">extern crate pathmap;
+</span><span class="boring">use pathmap::PathMap;
+</span>let paths = &amp;["atropine", "botox", "colchicine", "digitalis"];
+let mut shared = PathMap::&lt;()&gt;::new();
+
+let mut wz = shared.write_zipper();
+for path in paths {
+    wz.move_to_path(b"compounds:");
+    wz.descend_to(path.as_bytes());
+    wz.set_val(());
+}
+
+let mut map = PathMap::&lt;()&gt;::new();
+let mut wz = map.write_zipper();
+
+//Most medicines need special care
+wz.descend_to("keep_in_the_pharmacy:");
+wz.graft_map(shared.clone());
+wz.move_to_path("handle_with_care:");
+wz.graft_map(shared.clone());
+
+//Add some more poisons
+wz.move_to_path("handle_with_care:compounds:endrin");
+wz.set_val(());
+wz.move_to_path("handle_with_care:compounds:fluorine");
+wz.set_val(());
+wz.move_to_path("handle_with_care:compounds:gyromitrin");
+wz.set_val(());
+
+//Watch what happens to the trie sharing before and after adding the additional poisons
+let mut out_buf = Vec::new();
+use pathmap::viz::{viz_maps, DrawConfig};
+let cfg = DrawConfig{ ascii: true, hide_value_paths: false, minimize_values: true, logical: true };
+viz_maps(&amp;[map], &amp;cfg, &amp;mut out_buf).unwrap();
+println!("```mermaid\n{}```", std::str::from_utf8(&amp;out_buf).unwrap());
+<span class="boring">}</span></code></pre></pre>
+<p>The sharing happens at the node associated with <code>compounds:</code>. But the write zipper would have a focus node somewhere around the split to each compound.  It must go up the trie to unique the nodes.  Otherwise we would have just added a bunch of poisons to our pharmacy.</p>
+<p>But it's actually even worse.  If there were another zipper on <code>keep_in_the_pharmacy:</code> (because we used a <code>ZipperHead</code> at the <code>map</code> root), it is possible the writing in <code>handle_with_care:</code> could have modified the trie in such a way that the zipper in <code>keep_in_the_pharmacy</code> is now holding a pointer to garbage.</p>
+<h2 id="solutions"><a class="header" href="#solutions">Solution(s)</a></h2>
+<p>My current proposed solution is to essentilly postpone the <code>make_mut</code> operation until it's needed.  This would entail traversing the zipper using ordinary <code>as_tagged</code> accessors, and maintaining a stack of tagged (read-only) node refs for the top (most descended) portion of the stack.  Then when a trie modification was actually needed, the implementation would need to re-traverse those nodes to obtain unique mutable pointers along the path.</p>
+<p>This sounds like twice as much traversal work - and it is, but at least the re-traversal is likely to hit cache.  More importantly, if it saves even a little bit of unnecessary node duplication (and thus breaking sharing) then I feel that it will be a net win.</p>
+<p>I'm open to alternative ideas, however.</p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="cached-structural-catamorphism-partial-path-visibility"><a class="header" href="#cached-structural-catamorphism-partial-path-visibility">Cached Structural Catamorphism (partial path visibility)</a></h1>
+<h2 id="the-problem-1"><a class="header" href="#the-problem-1">The problem</a></h2>
+<p>A full path argument is incompatible with a cached catamorphism because path information that is incorporated into the generation of the <code>W</code> value means that <code>W</code> value is no longer suitable for use in another place with a different prefix path.</p>
+<p>However, eliminating the <code>path</code> argument entirely (as is currently done for the non-debug cached <code>cata</code> methods) might be overly strict and limit some legitimate use cases.</p>
+<h2 id="discussion-5"><a class="header" href="#discussion-5">Discussion</a></h2>
+<p>Adam said:</p>
+<blockquote>
+<p>I'm currently using the path argument in the experimental MORKL interpreter; Specifically, MORKL programs are represented variable-free as a trie where everything is inlined.  This is a huge exponential blow-up of the program, but it's mitigated by the sharing in the space.</p>
+<p>Now I re-introduced variables <em>as absolute paths in the program</em> because we don't have a serialization format the maintains sharing and this works because two invariants: the caching cata folding in order, and the absolute paths in the program referring to the first subtrie.</p>
+<p>So let's find a way around this... alternatively, I can look into formats that maintain sharing again.</p>
+</blockquote>
+<p>LP said: have 3 answers, depending on timeframe.</p>
+<ol>
+<li>The <code>_debug</code> method preserves the old behavior.  And, in spite of "debug" in the name, it's still available in release builds.  It's basically identical to the old behavior.  But I hate that answer.  Although it keeps this PR merge from creating a functionality regression in the short term.</li>
+<li>I think the ACT format absolutely <em>should</em> be made to support sharing.  As opposed to providing yet another format.  I'm not sure about the challenges associated with making that work, but from a user-facing perspective, the ACT format should fill the niche of "compact read-only format".  Meaning we should engineer sharing into the format, even if it means creating a v2 of the format. Because sharing is pretty damn important for compactness.  (aside: I think we should engineer in compression into ACT as well.  Possibly through a 2-tier addressing scheme and compressing blocks individually.  But that's not relevant to this PR.)</li>
+<li>But this use case makes me realize we want a cata API that enables both caching and paths.</li>
+</ol>
+<p>So... caching and paths... How are those not fundamentally incompatible?</p>
+<p>Consider this reframe: if instead of a trie of bytes, we have a trie of expressions, where each expression is conceptually defined as:</p>
+<pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
+</span><span class="boring">fn main() {
+</span>enum Expr {
+    Sym(String),
+    Var(usize),
+    Expr(Vec&lt;Expr&gt;)
+}
+<span class="boring">}</span></code></pre></pre>
+<p>In other words, a caching cata absolutely should be able to work at the <code>Expr</code> level, and cache entire exprs, including all nested children.  But for us the issue is that the arity (and other header) info is potentially stored above the share point, making it impossible to access.  Even if it is accessible, it's just not convenient to assemble it from the child_masks and jump sub_paths provided by the current byte-wise API.</p>
+<p>There are two directions I see here:</p>
+<ol>
+<li>Make a "structure-aware" catamorphism (cata at first, but this will likely set the precedent for other morphisms as well).  Something that traverses the trie <em>as if</em> it were the above structure (or any structure, controllable via a traversal closure that can access paths)...  I haven't thought through the details here, but I already see some hairy issues.  Not saying it won't work, but it needs a lot more thinking.</li>
+<li>Make a "hybrid" cata.  In this implementation, the closure would get a full <code>path</code> arg, but the closure must return <code>(W, usize)</code>, to inform the implementation how many trailing path bytes were used to construct the <code>W</code>.  Then, the partial path could be hashed along with the node_id to determine if the result was appropriate for sharing.</li>
+</ol>
+<p>The biggest downside I see to API choice 2 is that it sounds easy to misunderstand and therefore misuse.  And misuses might be subtle and hard to detect.</p>
+<p>However, API 1 could be implemented in terms of API 2, and through that lens, API 1 would be higher runtime overhead for not much practical gain.</p>
+<p>Another consideration is whether we want a solution that extends beyond just catamorphism to other morphisms that may take advantage of caching in a more nuanced way.  E.g. a situation where paths within a subtrie is parameterized by information from earlier in the path (but not a strict prefix on the subtrie), but there are still multiple instances of the same parameter-subtrie combo.  My instinct is that situation is too complicated to capture with a morphism and people should just use zipper ops at that point, but it's not a settled question.</p>
+<h2 id="current-thinking"><a class="header" href="#current-thinking">Current Thinking</a></h2>
+<ul>
+<li>
+<p>Eventually support a <code>logical_cached_cata</code> (name subject to debate) that provides a path arg to the closure, and the prefix that becomes part of the cached value's hash (option 2).</p>
+</li>
+<li>
+<p>Update ACT format and zipper to support structural sharing.</p>
+</li>
+</ul>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+        <script>
+        window.addEventListener('load', function() {
+            window.setTimeout(window.print, 100);
+        });
+        </script>
+
+
+    </div>
+    </body>
+</html>

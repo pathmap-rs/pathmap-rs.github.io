@@ -1,0 +1,601 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Smart Ptr &amp; Resource Mgmt Improvement - pathmap usage guide</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+        <link rel="stylesheet" href="css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="highlight-css" href="highlight.css">
+        <link rel="stylesheet" id="tomorrow-night-css" href="tomorrow-night.css">
+        <link rel="stylesheet" id="ayu-highlight-css" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "light";
+            const default_dark_theme = "navy";
+            window.path_to_searchindex_js = "searchindex.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('light')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">pathmap usage guide</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <i class="fa fa-spinner fa-spin"></i>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="discussion-on-inter-node-references--internal-resource-management"><a class="header" href="#discussion-on-inter-node-references--internal-resource-management">Discussion on Inter-Node References &amp; Internal Resource Management</a></h1>
+<p>The <a href="pathmap::trie_node::TrieNodeODRc">TrieNodeODRc</a> type is used for all inter-node links.  However it currently is just a <code>Arc&lt;dyn TrieNode&lt;V&gt; + 'static&gt;</code> and has a number of undesireable properties.</p>
+<ul>
+<li>It is a 128-bit fat pointer.  Links comprise a substantial amount of the in-memory footprint of the database, so shrinking this to 64 bits will be worth a lot.</li>
+<li>The <code>Arc</code> header in the node structure eats a further 16 bytes.  8 bytes for the weak count which is totally unused, and 8 bytes for the strong count, which probably has a lot more range than we need.</li>
+<li>Having each refcount separate on each node means we need to load the cache line for the node's header (which is often the whole node) into memory in order to check the refcount prior to freeing the node.  Sometimes this means freeing a trie is nearly as expensive as initializing it.</li>
+<li>There is no concept of availability that is separate from the refcount</li>
+</ul>
+<p>Ideally we can solve all of these issues at the same time and lay the ground work for <strong>persistence</strong> (writable on-disk tries) at the same time.</p>
+<h2 id="desiderata"><a class="header" href="#desiderata">Desiderata</a></h2>
+<ul>
+<li>Support for multiple (polymorphic) node data structures.</li>
+<li>Refcounts on each (inter-node) link, and maintain the "clone the pointer to increment the refcount" paradigm.</li>
+<li>Support for the <code>make_mut</code> copy-on-write pattern.  I.e. if a referenced node's refcount is 1, then allow mutation, otherwise clone the node to a new location for mutation.</li>
+<li>Support for multiple "node regions" in which nodes may be referenced and created. (More on node regions in its own section)</li>
+<li>Refcounts stored centrally so reading or modifying them doesn't thrash the cache.</li>
+</ul>
+<p><strong>NOTE(igorm)</strong>: Storing refcounts separately from the node itself requires storing an additional
+pointer (or an index at minimum) for each child.
+My prediction is that any savings from storing it separately will be offset by increasing node or child size by including this pointer. Additionally, it might be difficult to store a freelist of refcounts.
+We can experiment on this, not sure how it goes.
+<strong>LP</strong>: That's certainly not the design I intended to suggest.  A design where a node could point at any arbitrary refcount-storage object, and thus required a pointer, would indeed be very silly.  The design I had in mind would infer the location of the refcount from the node location or pointer.  For example, one idea is to store all refcounts in a section at the head of each NodeBlock.</p>
+<h3 id="nice-to-have-but-ok-if-its-not-possible"><a class="header" href="#nice-to-have-but-ok-if-its-not-possible">Nice to Have, but Ok if it's not possible</a></h3>
+<ul>
+<li>Clean separation between node format code and resource management code.</li>
+</ul>
+<h2 id="proposal-node-regions"><a class="header" href="#proposal-node-regions">Proposal: Node Regions</a></h2>
+<p>Structures to own nodes and track dependencies.  A node region is a <em>logical</em> object responsible for node life cycles, that manifests in the API.</p>
+<h3 id="features-enabled-by-node-regions"><a class="header" href="#features-enabled-by-node-regions">Features Enabled by Node Regions</a></h3>
+<ul>
+<li>
+<p>It should be possible to mmap a file containing nodes, and work with those nodes directly, and create new nodes in the same file if the file is writable.</p>
+</li>
+<li>
+<p>It should also be possible to create new nodes in memory (not backed by a file) that reference nodes from a file. (For example a map that stores intermediate results)</p>
+</li>
+<li>
+<p>It should be possible to copy nodes from memory to a file, and from a file to memory.</p>
+</li>
+</ul>
+<p><strong>NOTE(igorm)</strong>: what happens if we try to copy in-memory nodes that reference nodes on file?
+<strong>LP</strong>: It depends on where we are copying them to (The destination region).  Before going through all the cases, I want to be clear on the distinction between copy (deep copy) and graft (create shallow reference).  I also want to establish that I see node region dependencies as being transitive.  i.e. if A depends on B, and B depends on C, then A also inherits a dependency on C.</p>
+<p>The algorithm must proceed recursively from the source node.  Each time a node that resides in a region that is part of the destination region's dependencies is encountered, a simple reference is enough.  However if the node resiges in a foreign region (not in the dest region's dependencies) then a deep copy is needed, to copy the node to the destination region.</p>
+<p>In the shallow graft-by-reference case, no recursive descent is needed.  When a deep copy occurs, each child node is visited and, depending on where it resides, it is either referenced or copied.</p>
+<ul>
+<li>It should be possible to work with multiple files at the same time, and potentially create in-memory structures that reference nodes in multiple files.</li>
+</ul>
+<h3 id="design-ideas-for-node-regions"><a class="header" href="#design-ideas-for-node-regions">Design Ideas for Node Regions</a></h3>
+<ul>
+<li>
+<p>Each node region is an object that handles its own resource management.  (Tracks all refcounts, Owns memory that stores all nodes).</p>
+</li>
+<li>
+<p>Some portion of a <code>TrieNodeODRc</code> smart pointer would point to a node region, and some other part of the pointer would identify the node within the region.</p>
+</li>
+<li>
+<p>A node region can have dependencies on other node regions, which are created when a graft or similar operation makes a cross-region node reference.  There is something like an <code>Arc</code> that keeps a region from deallocating / closing if one if its dependennt regions is still active.</p>
+</li>
+<li>
+<p>Node regions have properties that determine the behavior of operations that create references (graft-like operations).  For example, a file-backed region could not reference a node in a volatile memory region, so a graft-like operation would force a copy.  On the other hand a volatile in-memory region could reference a node in a file region.</p>
+</li>
+</ul>
+<p>It should probably be possible to inspect any node at runtime to determine its region.  To avoid bloating the node storage excessively, this would probably be accomplished using a global table of regions, and then we could either put a field on a NodeBlock or potentially use some of the space bits of the TrieNodeODRc pointer to specify which node_region a given node belongs to.</p>
+<p>In addition to nodes, it is also necessary to track node region associations for maps and zippers for several reasons. Primarily, it may be necessary to create new nodes in different regions from the source.  For example when making writable copies of nodes on a read-only medium.  Also the empty node pointer is a sentinel constant, and therefore not associated with any region.</p>
+<h3 id="types-of-node-regions"><a class="header" href="#types-of-node-regions">Types of Node Regions</a></h3>
+<ul>
+<li>
+<p>A Transient Region does not track its nodes and thus does not have the ability to cleanup individual nodes.  It is used for temporary storage of nodes for intermediate operations.  Freeing a Transient Region can be done by dropping all of the backing memory.  <strong>CAVEAT</strong> Non-<code>Copy</code> value types will cause a problem with Transient Regions.  We either need to forbid non-<code>Copy</code> value types from Transient Regions, or engineer a values table that permits dropping of values.</p>
+</li>
+<li>
+<p>A Memory Region is intended to be long-lived, but not file-backed.  Individual nodes in a Memory Region can be freed, making room for new future nodes.  An entire Memory Region can be freed by dropping the backing memory (if the value type is <code>Copy</code>), but a more common usage patterns will be to have one persistent Memory Region for the life of the program.</p>
+</li>
+<li>
+<p>As the name suggests, a File Region is backed by a file.  We may want read-write and read-only flavors of File Regions.  TBD</p>
+</li>
+</ul>
+<h4 id="inter-region-dependencies-allowed"><a class="header" href="#inter-region-dependencies-allowed">Inter-Region Dependencies Allowed</a></h4>
+<div class="table-wrapper"><table><thead><tr><th>X -&gt; Y</th><th>Transient</th><th>Memory</th><th>File</th></tr></thead><tbody>
+<tr><td>Transient</td><td>√</td><td>√</td><td>√</td></tr>
+<tr><td>Memory</td><td></td><td>√</td><td>√</td></tr>
+<tr><td>File</td><td></td><td></td><td></td></tr>
+</tbody></table>
+</div>
+<p>In English: "Any region can depend on a file region (and reference its nodes).  A file region can only reference nodes within itself."</p>
+<h3 id="node-regions-and-allocators"><a class="header" href="#node-regions-and-allocators">Node Regions and Allocators</a></h3>
+<p>When the <code>nightly</code> feature is enabled, it is now possible to use PathMap with custom allocators.  In concept, a node region is an extension of the allocator concept, so the right design is probably to forego the <code>_in</code> flavors of the various methods that take an allocator and pass a node region to the PathMap methods instead.  Then a node region could be backed by a custom allocator.</p>
+<p>However, the pattern that is pervasive throughout the Rust stdlib, i.e. making the Allocator an optional type parameter with a default value, may not be quite right for node regions.  The Rust type system could enforce that a hybrid object isn't created; for example it could prevent the creation of a new map by joining together two maps with different allocators.  However, this use case is actually desirable for node regions, and therefore the region dependency needs to be maintained and checked at runtime.</p>
+<p>Mixing allocators within the same map, on the other hand, is likely to lead to nothing but pain &amp; UB.  So if a region implied an allocator that would be a problem.  Currently the types are configures so it just isn't possible to perform operations that would cause nodes from different allocators to mingle.</p>
+<p>So, it's an open question what the relationship between allocators and regions needs to be.  The most sensible idea seems to me that allocators are checked at compile time, node regions are checked at runtime, and the type system would enforce that allocators are never mingled.  The alternative implementation would involve dispatching to allocators dynamically, which sounds like a terrible idea for many reasons.</p>
+<h2 id="proposal-node-blocks"><a class="header" href="#proposal-node-blocks">Proposal: Node Blocks</a></h2>
+<p>Structure that lays out multiple nodes in a contiguous block of memory.  A node block is a physical object that is not visible at the API level.   A node region could use a single node block, or be composed of multiple node blocks.</p>
+<p>A node block would have:</p>
+<ul>
+<li>Partial paths and node information for multiple nodes</li>
+<li>A table of owned values</li>
+<li>A table of external (links outside the node block) links</li>
+</ul>
+<p>Internal links, linking nodes within the node block to other nodes within the same block, could take the form of simple indices, as there may be no need to bump the refcount, and can be heavily compressed; perhaps 8 bits would be enough to describe any value, external link, or internal node within a 4K block.</p>
+<p><strong>NOTE(igorm)</strong>: there's an alternative that we can we pursue: use a custom allocator in each node region, which would be transparent over the API. i.e. allocate a specific node type.
+As for having pointers within blocks, I don't know a good strategy (and I don't know if it exists) to separate nodes into blocks, such that they're densely linked to each other.
+I'd have to find/make an algorithm to see if this is even possible.
+Intuitively, it seems the <em>optimal</em> distribution of nodes is NP-hard,
+greedy solutions are potentially many times worse, and maintaining the distribution of nodes while editing the tree/graph (specifically adding+removing nodes) is an unsolved problem.</p>
+<blockquote>
+<p>...use a custom allocator in each node region.
+<strong>LP</strong>: I did several days worth of work on an ultimately abandoned a custom allocator at the beginning of this year.  I had 2 reasons for leaving it.  A. the rust allocator API isn't stable, and it's actually churning pretty rapidly.  For example the <a href="https://crates.io/crates/allocator-api2">allocator-api2</a> crate is kinda bit rotten already.  But the bigger reason was B. I felt like the custom allocator approach only solved some of the problems / features outlined in this document, and avoiding the memory allocator paradigm altogether is probably where we want to get to to ultimately achieve all of the features.</p>
+</blockquote>
+<blockquote>
+<p>I don't know a good strategy...
+<strong>LP</strong>: I'll diagram up what I have in mind and we can discuss where it might fail.  We don't need <em>optimal</em>, just good enough, and we have an existence proof in the system allocator (or jemalloc) that something workable is possible.  The other point is that usage patterns will play a big role in efficiency.  It will certainly be possible to fragment the node blocks badly.  Especially when we layer in the requirement for atomic updating and robustness against write failure.</p>
+</blockquote>
+<blockquote>
+<p>maintaining the distribution of nodes while editing the tree/graph (specifically adding+removing nodes) is an unsolved problem
+<strong>LP</strong>: This will be partially ameliorated by in-memory regions.  This lets the implementation skip the writing of a lot of the intermediate work.  It is certainly still a problem that requires careful consideration.  I think there are a lot of good ideas in the design of <a href="https://en.wikipedia.org/wiki/Lightning_Memory-Mapped_Database">LMDB</a></p>
+</blockquote>
+<h3 id="open-questions"><a class="header" href="#open-questions">Open Questions</a></h3>
+<ul>
+<li>Do refcounts live with node blocks, or somewhere else?  If they live with node blocks, how do we make sure that circular references between blocks don't prevent deallocation?</li>
+</ul>
+<p><strong>NOTE(igorm)</strong>: I think this is not possible to do (1) using purely reference counting (2) FAST (3) in generic case.
+The alternative is to have a garbage collector of some sort.</p>
+<p>Let's look at the following tree:</p>
+<pre><code class="language-txt">a - b - c
+  \ d - e
+</code></pre>
+<p>if you have references to <code>c,d</code>, <code>b,e</code>, and graft <code>d</code> onto <code>c</code>, then <code>b</code> onto <code>e</code>,
+this will create the following graph:</p>
+<pre><code class="language-txt">a - b - c
+ \    X
+  \ d - e
+</code></pre>
+<p>which has a circular path <code>abedc(b)</code>. It seems to me that detecting this loop is not possible without visiting all subtrees of <code>b</code> and <code>d</code> when they get grafted.</p>
+<p><strong>LP</strong>: Circular references at the node level are illegal, so this is not a problem.  Without that behavior we could get infinite paths, and break our isolation guarantees, and a bunch of other horrible things.  So, if you performed those operations described above, here is what would happen...</p>
+<blockquote>
+<p>graft <code>d</code> onto <code>c</code>
+This leads to:</p>
+</blockquote>
+<pre><code class="language-txt">a - b - c
+ \    /
+  \ d - e
+</code></pre>
+<blockquote>
+<p>then <code>b</code> onto <code>e</code>
+Will cause a copy-on-write of <code>d</code> and <code>e</code>, leading to"</p>
+</blockquote>
+<pre><code class="language-txt">a - b - c - d - e
+ \   ^------&lt;.
+  \ d' - e' -^
+</code></pre>
+<p>My fear of circular references was referring to circularity at the node-block level.  Although I think there is a credit scheme that can fix this too.  Although I haven't fully thought it through yet.</p>
+<p><strong>LP</strong>: For resource management, we may well want something that looks more like a GC than straight reference counts.  However, we will still need the refcounts on the nodes (or at least an atomic <code>is_shared</code> field) because that is a critical part of the copy-on-write semantic used to maintain structural sharing in the trie.  Before writing off refcounts entirely,</p>
+<h3 id="proposal-for-action"><a class="header" href="#proposal-for-action">Proposal for action</a></h3>
+<ol>
+<li>We need a set of benchmarks <em>and</em> metrics to optimize for.
+Mork has a few benchmarks, and it would be nice to include some which measure deallocation.</li>
+<li>As for additional metrics, we could measure the memory per node/path.</li>
+<li>We can implement a set of cheap experiments:</li>
+</ol>
+<ul>
+<li>
+<p>replace global allocator with never-freeing allocator</p>
+<ul>
+<li>What will we learn from this experiment?  Are you thinking you want to separate how much of the time spent in cleanup is time spent with refcount check-and-decrement, vs. how much is simply freeing the allocations?</li>
+</ul>
+<p>Many of the more complex tests and benchmarks will <code>forget</code> the maps.  And it does result in instant "cleanup".  However if we implement a NodeBlock approach, we get both centralized refcounts and big contiguous allocations, so it will cut both costs.</p>
+</li>
+<li>
+<p>replace <code>Arc</code> with <code>Asc</code></p>
+<ul>
+<li><code>Asc</code> is probably worth a test.  I did a prototype last year based on <a href="https://crates.io/crates/triomphe">triomphe</a>, and it actually got slower in spite of losing the weak counts, likely because of some of the pointer metadata not being available without the unstable APIs.</li>
+</ul>
+<p>My main hesitation here was just that I felt like addressing all the issues holistically is going to ultimately be less work and lead to a simpler and better-factored system.  For example the <code>ODRc</code> is an <code>&amp;dyn</code> ptr, but I think there are probably only 8 or 16 different node types we actually need to support, so I think we can probably find 3 or 4 bits out of the 64 to use as a tag.  What we definitely don't want to do is a double-indirection (i.e. <code>&amp;TaggedNodeRef</code>), so moving away from <code>&amp;dyn</code> should happen at the same time as moving to a different smart-pointer type.</p>
+</li>
+<li>
+<p>track allocated memory and created nodes, see the distribution</p>
+<ul>
+<li>Right.  I'm imagining different <code>NodeBlock</code> formats will exist for different purposes.  We could even support native <code>NodeBlock</code> formats for some data file formats (not JSON because it doesn't contain lengths and offsets, but maybe <a href="https://github.com/beve-org/beve">beve</a>)</li>
+</ul>
+</li>
+<li>
+<p>record profiling information during benchmarks and see differences</p>
+<ul>
+<li>100% agreed.  The <code>counters</code> feature provides a bit of that.  It's pretty ad-hoc and gets dusted off for each experiment when we want to run it.  But I'm definitely open to creating more tools and a better framework for the tools we want.</li>
+</ul>
+</li>
+</ul>
+<ol start="4">
+<li>instead of having refcounting, we could have a GC of some sort.</li>
+</ol>
+<ul>
+<li>Yes.  This is an option we shouldn't discount.</li>
+</ul>
+<h1 id="specific-format-proposals"><a class="header" href="#specific-format-proposals">Specific Format Proposals</a></h1>
+<h2 id="pointer-structure"><a class="header" href="#pointer-structure">Pointer Structure</a></h2>
+<p>The new TrieNodeODRc would be a 64-bit type.  In that we want to encode the following:</p>
+<ul>
+<li>type_tag: 3 bits.  Which code path to use to interpret the node.</li>
+<li>block_addr: 44 bits (could be made smaller if necessary, by imposing restrictions on the computer / operating system architecture).  The pointer to any valid 4K node block in the user address space can be reconstructed from this field. See https://github.com/irrustible/ointers/blob/main/src/lib.rs for details and code pertaining to this.</li>
+<li>node_id: 7 bits.  An id of a node, used to interpret the node's location within a block.  Usually corresponds to a node block chunk index.</li>
+<li>spare: 10 bits.  Currently unused, by may permit tries that span multiple computers in the future.</li>
+</ul>
+<pre><code class="language-txt">       ┌07     ┌0F     ┌17     ┌1F     ┌27     ┌2F     ┌37     ┌3F
+----------------------------------------------------------------
+
+Precise layout TBD
+</code></pre>
+<h2 id="nodeblock-format"><a class="header" href="#nodeblock-format">NodeBlock Format</a></h2>
+<p>A NodeBlock would be a 4KB aligned block of memory.  It would contain the following:</p>
+<ul>
+<li>
+<p>ref_counts_table:  96 x 4-Bytes = 384 Bytes.  A ref-count for each node (each chunk) in the block.  4 Bytes seems like the right size for a refcount.  That would provide a saturating (race-proof with relaxed access) counter up to 2 billion.  An extreme minority of nodes will have &gt;2B referencers so saturation will almost never happen.  Therefore, 8 Bytes is overkill; on the other hand 2 Bytes = only 32K before saturation occurs, which could be quite common.</p>
+</li>
+<li>
+<p>payload_meta_table: 16 Bytes.  Stores 1 occupied bit per slot in the <code>payloads_table</code>.</p>
+<p>GOAT OUTDATED.  IGNORE THIS PARAGRAPH.  IT's BETTER IF NODES STORE THE KEY-OR-VAL info inside the individual chunk formats * payload_meta_table: 32 Bytes.  Stores 2 bits per slot in the <code>payloads_table</code>.  1 bit for whether the slot is occupied, and 1 bit for whether it is a value or an external link.  We <em>could</em> increase the <code>payloads_table</code> capacity by an additional value by skipping the "value or link" bitmask, and instead couning links from 0 up, and values from MAX down, and then only storing the (8-bit) index where values switch to links.  However this increases the expsense of finding an empty slot and determining whether a given payload_ref is a value or a link.</p>
+<p>GOAT OUTDATED. IGNORE THIS PARAGRAPH.  THE REFCOUNTS CAN DOUBLE AS OCCUPIED MARKER. * chunks_meta_table: 16 Bytes.  Stores 1 occupied bit per slot in the <code>chunks_table</code>.</p>
+</li>
+<li>
+<p>payloads_table: 126 * 8-Bytes = 1008 Bytes.  Stores external links inter-mixed with values.  External links are full 64-bit TrieNodeODRc pointers.  Values are either the value type stored natively, if <code>V</code> is <code>Sized &lt; 64 bits</code> or another TBD indirection to a key-value store or external allocation.</p>
+</li>
+<li>
+<p>chunks_table: 84 * 32-Bytes = 2688 Bytes.  Blocks of memory representing the nodes themselves.  Layout depends on the respective Chunk Format.</p>
+</li>
+</ul>
+<h3 id="discussion"><a class="header" href="#discussion">Discussion</a></h3>
+<p>A NodeBlock is full when it runs out of either chunks or payloads.</p>
+<p>The ratio of chunks-to-payloads can be changed depending on what we find when encoding the data.</p>
+<p>We may determine there is a locality benefit to interleaving payload table entries and chunks within a block.  Specifically in the case where we are traversing "through" a block, e.g. in a descend operation.  We might only want to load a single chunk from a block, and if the payload(s) referenced by that chunk were in the same cache line then it would limit the number of fetches.</p>
+<p>Deallocating node blocks may best be done with a GC algorithm, because, while we can prove nodes will not create circular references, we cannot prove the same thing about node blocks.  If we do go with the GC route, we may want to move the <code>child_or_value</code> flags from the individual chunks to a central location in the node block, in order to know which payload entries represent links to other blocks that need to be marked for GC.</p>
+<h1 id="payloadref"><a class="header" href="#payloadref">PayloadRef</a></h1>
+<p>A <code>PayloadRef</code> is an 8-bit type used within a Chunk Format, that either refers to another chunk within the same node block (local link) or a slot within the <code>payloads_table</code> (external link or value).</p>
+<p>The simplest scheme would be for the high bit of a <code>PayloadRef</code> can indicate a local link if set, and an external link or value if not set.  Then the remaining 7 bits becomes an index in either the <code>chunks_table</code> or the <code>payloads_table</code>.  If we end up wanting more than 128 slots in the <code>payloads_table</code>, we can compare the 8-bit value against another constant, and subtract that constant to turn the <code>PayloadRef</code> into an index.</p>
+<p>A <code>PayloadRef</code> can have several sentinel values.  These specific values were chosen to avoid interference with valid mappings onto indices in the other tables.  If those tables change size, we can tweak these sentinels.</p>
+<ul>
+<li>
+<p><code>ZERO_SIZED_VALUE = 0x7F</code>  Means "zero-size value exists here", and saves the need to actually fetch anything from the <code>payloads_table</code>.</p>
+</li>
+<li>
+<p><code>NULL = 0xFF</code>  Means no "payload or value exists here".  Can be useful to encode information within a ChunkFormat.</p>
+</li>
+</ul>
+<h2 id="byteunsaturated-chunk-format"><a class="header" href="#byteunsaturated-chunk-format">ByteUnsaturated Chunk Format</a></h2>
+<p>The <code>ByteUnsaturated</code> format represents a location in the trie, with up to 24 descending children, preceded by up to 4 straight prefix path bytes.</p>
+<p>The prefix path bytes address a common pattern observed in the data where large fan-outs are often preceeded by reasonably straight paths.  For example this happens because a given encoding might construct paths to represent <code>key = value</code>, and a common <code>key</code> might have many different <code>values</code> branching from a constant prefix formed from <code>key</code>.  Or, for example <code>tag</code> data, such as arity markers, will manifest as low-variance prefixes.</p>
+<p>The <code>ByteUnsaturated</code> format spans 2 32-Byte contiguous chunks, with the <code>child_mask</code> field occupying the entire second chunk.</p>
+<p>Fields:</p>
+<ul>
+<li>
+<p>common_header: <code>u8</code> = 1 Byte.  3-bits of tag, 3 bit integer to indicate the used length of <code>prefix_path</code>. <code>has_root_val</code> flag, and <code>saturated_ff_val_or_child</code> flag.</p>
+</li>
+<li>
+<p>val_or_child_bitfield: 24-element bitfield = 3 Bytes.  Indicates whether each payload in <code>payloads</code> is a value or a link.</p>
+</li>
+<li>
+<p>prefix_path: <code>[u8; 4]</code>, 4 Bytes.  Provides a short prefix path between the node's root and the multi-branching location.</p>
+</li>
+<li>
+<p>payloads: <code>[PayloadRef; 24]</code>, 24 Bytes.  References to all child links or values contained within the node.  If the node contains a root value (<code>has_root_val == 1</code>), it will be stored in <code>payloads_table[23]</code></p>
+</li>
+<li>
+<p>child_mask: <code>ByteMask</code>, 32 Bytes.  Contains the bitfield that will be returned by <code>child_mask</code></p>
+</li>
+</ul>
+<h3 id="discussion-1"><a class="header" href="#discussion-1">Discussion</a></h3>
+<p>QUESTION: We can trade a few prefix path bytes for payload table slots or vice versa, depending on what the data tells us.</p>
+<p>QUESTION: Do we want to stash the number of utilized slots in <code>payloads</code>?  Allows for fast paths for a few functions that would otherwise require 4 <code>popcnt</code> operations (or a 256-bit compare in the case of <code>is_empty</code>).  But we'd need to give up a child or a path prefix byte to get it.</p>
+<p>QUESTION: We might want a "medium-saturated" format that could store up to 55ish or 88ish children before going all the way to a saturated node.  Depending on the utilization we find.</p>
+<h2 id="bytesaturatedhead-chunk-format"><a class="header" href="#bytesaturatedhead-chunk-format">ByteSaturatedHead Chunk Format</a></h2>
+<p>The <code>ByteSaturatedHead</code> format is needed to represent a fully saturated byte node.  One issue with a straightforward format in the same spirit as the others, however, is that a single saturated location (i.e. a location at which all or most children are occupied) will exceed the capacity of the <code>NodeBlock</code>'s <code>payloads_table</code> entries.  Therefore the chunk format needs to store the full 64-bit values or <code>TrieNodeODRc</code> links.  Also, to avoid the nasty requirement to copy and reformat large amounts of data in order to add or remove children in the middle of a heavily saturated node, a single logical node can be broken up across multiple chunk formats.</p>
+<p>A <code>ByteSaturatedHead</code> chunk begins life as a <code>ByteUnsaturated</code> chunk, and has all the same fields.  However, when it needs to be upgraded to a <code>ByteSaturatedHead</code>, the payloads are migrated from the <code>NodeBlock</code> into new <code>ByteSaturatedBody</code> nodes, and the <code>payloads</code> field in this <code>ByteSaturatedHead</code> node is updated to reference the new <code>ByteSaturatedBody</code> chunks.</p>
+<p>Allocation can be skipped for <code>ByteSaturatedBody</code> chunks that have no set values.  Given the fact that encoding algorithms often cluster values together (i.e. integers, printable ascii, etc.) it has been observed to be common to have large runs of unused children even for nodes that have 60+ children.</p>
+<p>Mapping from a set bit in the <code>child_mask</code> to a location of a child node or value is acomplished with the following algorithm:</p>
+<pre><code class="language-rust  ignore">if (byte &amp; 0xF) != 0xF {
+  let body_node = get_node_from_payload_ref(self.payloads[byte &gt;&gt; 4]);
+  let (body_node, idx) = (body_node, byte &amp; 0xF);
+  body_node.payloads[idx]
+} else {
+  let idx = self.payloads[byte &gt;&gt; 4];
+  if idx != 0xF {
+    let body_node = get_node_from_payload_ref(self.payloads[16]);
+    body_node.payloads[idx]
+  } else {
+    let is_child = self.header.get_bit(saturated_ff_val_or_child);
+    get_child_or_value_from_payload_ref(self.payloads[17], is_child);
+  }
+}</code></pre>
+<h2 id="bytesaturatedbody-chunk-format"><a class="header" href="#bytesaturatedbody-chunk-format">ByteSaturatedBody Chunk Format</a></h2>
+<p>A <code>ByteSaturatedBody</code> spans 4 continguous chunks and can represent 15 child nodes.  A <code>ByteSaturatedBody</code> is <strong>always</strong> part of one and only one <code>ByteSaturatedHead</code>, and therfore its <code>refcount</code> must be 1.  Otherwise it indicates a bug.</p>
+<p>A <code>ByteSaturatedBody</code> contains the following fields:</p>
+<ul>
+<li>
+<p>payloads: <code>[ValOrChild; 15]</code> = 120 Bytes.  Links to 15 full values or full <code>TrieNodeODRc</code> nodes.</p>
+</li>
+<li>
+<p>metadata: 15-element bitfield = 2 Bytes.  Stores a bit indicating whether each payload is a value or a child.</p>
+</li>
+<li>
+<p>usused: 6 Bytes.  Could contain an <code>active</code> bitfield, used for debug asserts.  Otherwise unused, for now.</p>
+</li>
+</ul>
+<h3 id="discussion-2"><a class="header" href="#discussion-2">Discussion</a></h3>
+<p>An alternative implementation is to break a <code>ByteSaturatedBody</code> into 4 non-contiguous 32-Byte section chunks, and use the usused bytes in section 0 to specify the location of sections 1..3.  This is equally dense, but trades the requirement to find contiguous 4-byte chunks for extra indirection.</p>
+<p><code>ByteSaturatedBody</code> chunks are the only place aside from a <code>NodeBlock</code>'s <code>payloads_table</code> where references to another node can be stored.  This means a GC on node blocks needs to be aware of them in order to function, which probably means we need to make a not block aware of all the chunks slots that represent <code>ByteSaturatedBody</code> chunks.  Maybe this could be done with a sentinel value in the associated <code>ref_counts</code>.</p>
+<h2 id="straightpath-chunk-format"><a class="header" href="#straightpath-chunk-format">StraightPath Chunk Format</a></h2>
+<p>The <code>StraightPath</code> format is the most efficient way to represent a long uninterrupted path.  It packs 29 key bytes into a single 32 Byte chunk with the following fields.</p>
+<ul>
+<li>
+<p>common_header: <code>u8</code> = 1 Byte.  3-bits of tag, Bit 3 == <code>end_is_used</code>, Bit 4 == <code>end_val_or_child</code>, Bit 5 == <code>has_root_val</code> (only needed once the changes described in [A.0001_map_root_values.md] are implemented.), Bits 6 &amp; 7 = <code>unused</code>.</p>
+</li>
+<li>
+<p>length: 1 Byte.  Bits [0..5] == <code>path_len</code>.</p>
+</li>
+<li>
+<p>end_payload: <code>PayloadRef</code>, 1 Byte.  The payload at the end of the path.</p>
+</li>
+<li>
+<p>path_bytes: <code>[u8; 29]</code>.  The segment of the key.  If the <code>has_root_val</code> flag is set, then <code>path_bytes[28]</code> is reinterpreted as the root value <code>PayloadRef</code>.</p>
+</li>
+</ul>
+<h3 id="discussion-3"><a class="header" href="#discussion-3">Discussion</a></h3>
+<p>QUESTION: Should we allow the <code>end_payload</code> space to be used as an extra path byte if <code>V</code> is a zero-sized type?  We can use the <code>end_is_used</code> flag to distinguish a dangling path from a value.</p>
+<h2 id="louds-chunk-format"><a class="header" href="#louds-chunk-format">LOUDS Chunk Format</a></h2>
+<p>The <code>LOUDSChunkFormat</code> format represents a subtree with up to 8 payloads, with up to 18 total path bytes, arranged throughout the tree.  A crate to interpret the LOUDS bit strings can be found here: https://crates.io/crates/louds-rs.  I don't know how efficient that crate is, but it's probably a good starting point.</p>
+<p>The format consists of the following fields packed into a single 32 Byte chunk.</p>
+<ul>
+<li>
+<p>common_header: <code>u8</code> = 1 Byte.  3-bits of tag, flag = <code>has_root_val</code>, 4-bits of <code>unused</code>.</p>
+</li>
+<li>
+<p>path_bytes: <code>[u8; 18]</code>, 18 Bytes.  A 1-1 mapping with nodes encoded in the <code>louds_bit_string</code></p>
+</li>
+<li>
+<p>endpoint_metadata: An 8-element bitfield = 1 Byte.  Each bit in this bitfield indicates whether the associated endpoint is a value or a link.</p>
+<p>GOAT OUTDATED.  IGNORE THIS PARAGRAPH endpoint_metadata: 8 2-bit tags = 2 Bytes.  Each tag encodes one of the following meanings: <code>[val, link, both, root]</code>, from which a mapping between an end-point in the LOUDS structure and an index in endpoints_table can be derived.  A <code>val</code> or <code>link</code> tag means 1 idx in <code>endpoints_table</code> is occupied; a <code>both</code> tag means 2 are occupied.  Therefore, the mapping function needs to take the whole <code>endpoint_metadata</code> <code>u16</code> into account, however this can be done cheaply with some bitwise arithmatic and a LUT.</p>
+</li>
+<li>
+<p>louds_bit_string: <code>[u8; 4]</code>, 4 Bytes.  A LOUDS bit string representing the structure of the subtrie.</p>
+</li>
+<li>
+<p>endpoints_table: <code>[PayloadRef; 8]</code>, 8 Bytes.  Stores the PayloadRefs for the values or links associated with each endpoint in the LOUDS tree.  If <code>has_root_val</code> is set, then the PayloadRef pointing to the root value will be stored at <code>endpoints_table[7]</code>.</p>
+<p>GOAT OUTDATED.  IGNORE THIS PART.  If <code>endpoint_metadata[0] == root</code>, then <code>endpoints_table[0]</code> will be a value associated with the root (zero-length path), once the changes described in [A.0001_map_root_values.md] are implemented.</p>
+</li>
+</ul>
+<h3 id="discussion-4"><a class="header" href="#discussion-4">Discussion</a></h3>
+<p>QUESTION: The format described above does not allow values to be expressed along the path, only at path endpoints, with the root being a special case.  However, we could modify the LOUDS format to encode values as virtual children that don't get their own path bytes.  The limited experimentation I have done make me thing this is more complicated, but perhaps I am wrong.</p>
+<p>QUESTION: Do we want to sacrifice a little bit of capacity for some pre-computed information that would speed up access without parsing the whole <code>louds_bit_string</code>?</p>
+<p>QUESTION: Should we encode the existance of a root value in the <code>louds_bit_string</code>, rather than the <code>endpoint_metadata</code>?  It takes zero space in the <code>endpoint_metadata</code>.</p>
+<p>QUESTION: Do we need the length (in bits) of the <code>louds_bit_string</code>?  It looks like we can infer it from the last endpoint node having no children.  But perhaps there is an optimization to knowing the length.</p>
+<p>QUESTION: We could represent the bit_string in a depth-first encoding, rather than LOUDS' breadth-first.  This will make traversal more efficient at the cost of making computing a child mask more expensive.  My feeling is that LOUDS' breadth-first encoding probably wins.  But we'd need to try some experiments.</p>
+<h3 id="examples-of-the-louds-chunk-format"><a class="header" href="#examples-of-the-louds-chunk-format">Examples of the LOUDS Chunk Format</a></h3>
+<p>Example 1: Pair</p>
+<pre><code class="language-txt">(h)
+ |-----+
+(e)   (o)
+ |     |
+(l)   (w)
+ |     |
+(l)   (d)
+ |     |
+(o)   (y)
+
+path_bytes: [h, e, o, l, w, l, d, o, y]
+endpoint_metadata: [link, val, ...]
+endpoints_table: [Link_o, Val_y, ...]
+louds_bit_string: `1,0 | 1,1,0 | 1,0 | 1,0 | 1,0 | 1,0 | 1,0 | 1,0 | 0 | 0`
+</code></pre>
+<h2 id="pair-chunk-format"><a class="header" href="#pair-chunk-format">Pair Chunk Format</a></h2>
+<p>Probably unneeded, as it only allows for a handful more path bytes above the LOUDS format.  A dedicated pair format could support a path length up to 29 bytes in total, while the LOUDS format is limited to 19 path bytes.  But a pair format probably doesn't have much reason to be, between the flexibility of the LOUDS format, and the simplicity of the StraightPath format.</p>
+<h2 id="star-chunk-format"><a class="header" href="#star-chunk-format">Star Chunk Format</a></h2>
+<p>A format appropriate for zero-sized V types, able to express dangling paths or paths terminating in values with only 2 bits-per-path.</p>
+<p>GOAT TODO...  We should probably measure whether a Star node would ever get used.  In addition to identifying other node formats we could design to address frequently observed patterns.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="A.0001_map_root_values.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <i class="fa fa-angle-left"></i>
+                            </a>
+
+                            <a rel="next prefetch" href="A.0003_policy_API.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="A.0001_map_root_values.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <i class="fa fa-angle-left"></i>
+                    </a>
+
+                    <a rel="next prefetch" href="A.0003_policy_API.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>
