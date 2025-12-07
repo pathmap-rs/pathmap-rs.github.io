@@ -177,7 +177,7 @@
                 <div id="content" class="content">
                     <main>
                         <h1 id="pathmap-as-a-collection"><a class="header" href="#pathmap-as-a-collection">Pathmap as a Collection</a></h1>
-<p>A simplistic way to begin describing [PathMap] is as a collection type, with an interface and behaviors similar to the std collections like [HashMap], etc.  <code>PathMap</code> keys can be any type that is interpretable as a string of bytes, and its value type is a generic type parameter implementing <code>Clone + Send + Sync</code>.  A value can be set at any unique path and then retrieved.</p>
+<p>A simplistic way to begin describing <a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html"><code>PathMap</code></a> is as a collection type, with an interface and behaviors similar to the std collections like <a href="https://doc.rust-lang.org/std/collections/struct.HashMap.html"><code>HashMap</code></a>, etc.  <code>PathMap</code> keys can be any type that is interpretable as a string of bytes, and its value type is a generic type parameter implementing <code>Clone + Send + Sync</code>.  A value can be set at any unique path and then retrieved.</p>
 <p>Therefore <code>PathMap&lt;V&gt;</code> has a superset of the functionality offered by <code>HashMap&lt;Vec&lt;u8&gt;, V&gt;</code>.</p>
 <pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -196,7 +196,7 @@ map.insert(b"cannon", 2);
 <p>Namespaces are a honking good idea - we should do more of them! - Guido Van Rossum</p>
 </blockquote>
 <p>Unlike hashable keys, paths have the property that they are fractal.  That is, one path may be a prefix to another path, and therefore any path may prefix the contents of an entire tree (or <a href="https://en.wikipedia.org/wiki/Trie">trie</a>) of paths beneath it.</p>
-<p>This property allows for composition, where for example, one map can be embedded, aka <a href="ZipperWriting::graft"><code>grafted</code></a> within another, or a subtree from a map can be removed or copied to a stand-alone map with a single operation.</p>
+<p>This property allows for composition, where for example, one map can be embedded, aka <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.graft"><code>grafted</code></a> within another, or a subtree from a map can be removed or copied to a stand-alone map with a single operation.</p>
 <pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span><span class="boring">extern crate pathmap;
@@ -217,21 +217,30 @@ wz.graft_map(sub_map);
   <object type="image/svg+xml" data="images/1.00.00_grafting.svg" style="width:40%;"></object>
 </p>
 <h2 id="structural-sharing"><a class="header" href="#structural-sharing">Structural Sharing</a></h2>
-<p>Storage inside <code>PathMap</code> makes use of references that can point to data within the same map or across multiple maps.  This means that it is possible to construct a map with far more values than could fit in memory if they were all stored individually.</p>
-<p>For example, below is a diagram representating a map that contains every possible 4-byte-long path composed of the characters <code>['a', 'b', 'c', 'd']</code>.  As you can see in the graph, 16 path bytes are stored within the structure.  Without structural sharing, it would be necessary to store 256 bytes (<code>4^4</code>) to represent the same tree.</p>
-<!-- ![4x4_sharing_pathmap](images/1.00.00_structural_sharing.svg) -->
+<p>Storage inside <code>PathMap</code> makes use of references that can point to data within the same map or across multiple maps.</p>
+<p>Here is a conceptual example sharing subtrie structure.  This map contains two separate hand structure instances, even though they are the same in memory.</p>
+<p>The map contains both of the paths:<br />
+<code>1-Hand.0-Left.Finger.3-Ring</code><br />
+<code>1-Hand.1-Right.Finger.3-Ring</code></p>
+<!-- ![4x4_sharing_pathmap](images/1.00.00_sharing.svg) -->
 <p align="center">
-  <object type="image/svg+xml" data="images/1.00.00_structural_sharing.svg" style="width:50%;"></object>
+  <object type="image/svg+xml" data="images/1.00.00_sharing.svg" style="width:80%;"></object>
+</p>
+<p>This ability means that it is possible to construct a map with far more values than could fit in memory if they were all stored individually.</p>
+<p>Below is a diagram representating a map that contains every possible 4-byte-long path composed of the characters <code>['a', 'b', 'c', 'd']</code>.  As you can see in the graph, 16 path bytes are stored within the structure.  Without structural sharing, it would be necessary to store 256 bytes (<code>4^4</code>) to represent the same tree.</p>
+<!-- ![4x4_sharing_pathmap](images/1.00.00_heavy_sharing.svg) -->
+<p align="center">
+  <object type="image/svg+xml" data="images/1.00.00_heavy_sharing.svg" style="width:50%;"></object>
 </p>
 <p>For a real-world example, see the <a href="https://oeis.org/">OEIS</a> section in the [Examples section (GOAT, fix this link)].</p>
 <p>NOTE: The <code>viz</code> feature of the crate provides tools to vizualize and inspect tries with their structural sharing.</p>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="pathmap-structure"><a class="header" href="#pathmap-structure">PathMap Structure</a></h1>
-<p>The intro chapter described [<code>PathMap</code>] as a collection of values, but crucially it is actually a tree of paths.  In other words, paths can exist by themselves in the absence of values.</p>
+<p>The intro chapter described <a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html"><code>PathMap</code></a> as a collection of values, but crucially it is actually a tree of paths.  In other words, paths can exist by themselves in the absence of values.</p>
 <p>A structure of paths is required to host values, but values are entirely optional.  A path that terminates without any value or downstream children is still a valid path, and is known as a "dangling" path.</p>
 <h2 id="creating-and-removing-paths"><a class="header" href="#creating-and-removing-paths">Creating and Removing Paths</a></h2>
 <p>PathMap provides several methods to manage path structure independently of values.</p>
 <h3 id="creating-paths"><a class="header" href="#creating-paths">Creating Paths</a></h3>
-<p>[<code>create_path</code>] creates a dangling path (without a value) in the trie. This is useful when you need to establish path structure before adding values, or when you want to mark certain paths as existing without storing data at those locations.</p>
+<p><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.create_path"><code>create_path</code></a> creates a dangling path (without a value) in the trie. This is useful when you need to establish path structure before adding values, or when you want to mark certain paths as existing without storing data at those locations.</p>
 <pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span><span class="boring">extern crate pathmap;
@@ -246,7 +255,7 @@ assert!(map.path_exists_at(b"path/to/data"));
 assert_eq!(map.get_val_at(b"path/to/data"), None); // No value stored
 <span class="boring">}</span></code></pre></pre>
 <h3 id="checking-path-existence"><a class="header" href="#checking-path-existence">Checking Path Existence</a></h3>
-<p>[<code>path_exists_at</code>] checks whether a specific path exists in the trie, regardless of whether it has an associated value.</p>
+<p><a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html#method.path_exists_at"><code>path_exists_at</code></a> checks whether a specific path exists in the trie, regardless of whether it has an associated value.</p>
 <pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span><span class="boring">extern crate pathmap;
@@ -260,7 +269,7 @@ assert!(map.path_exists_at(b"existing"));      // Parent path also exists
 assert!(!map.path_exists_at(b"nonexistent"));
 <span class="boring">}</span></code></pre></pre>
 <h3 id="removing-path-structure"><a class="header" href="#removing-path-structure">Removing Path Structure</a></h3>
-<p>[<code>remove_branches_at</code>] removes all child paths below the specified path. The <code>prune</code> parameter controls whether the path itself should be removed if it becomes dangling.</p>
+<p><a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html#method.remove_branches_at"><code>remove_branches_at</code></a> removes all child paths below the specified path. The <code>prune</code> parameter controls whether the path itself should be removed if it becomes dangling.</p>
 <pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span><span class="boring">extern crate pathmap;
@@ -275,7 +284,7 @@ map.remove_branches_at(b"base", false);
 assert!(map.path_exists_at(b"base"));
 assert!(!map.path_exists_at(b"base/branch1"));
 <span class="boring">}</span></code></pre></pre>
-<p>[<code>prune_path</code>] removes dangling path segments, working upward from the specified path until it reaches a path with a value or multiple children. This is useful for cleaning up empty path structure.</p>
+<p><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.prune_path"><code>prune_path</code></a> removes dangling path segments, working upward from the specified path until it reaches a path with a value or multiple children. This is useful for cleaning up empty path structure.</p>
 <pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span><span class="boring">extern crate pathmap;
@@ -290,12 +299,12 @@ assert_eq!(removed_bytes, 24); // Length of the entire path
 assert!(!map.path_exists_at(b"long"));
 <span class="boring">}</span></code></pre></pre>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="algebraic-operations-on-whole-maps"><a class="header" href="#algebraic-operations-on-whole-maps">Algebraic Operations on Whole Maps</a></h1>
-<p>[PathMap] supports efficient operations to modify maps or construct new maps, using existing maps as operands.  From these primitive operations, it is possible to construct and evaluate complex queries over data represented in a <code>PathMap</code>.  For a real-world example, see the [Aunt Knowledge Graph]((GOAT, fix this link)) example section.</p>
+<p>on Whole Maps <a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html"><code>PathMap</code></a> supports efficient operations to modify maps or construct new maps, using existing maps as operands.  From these primitive operations, it is possible to construct and evaluate complex queries over data represented in a <code>PathMap</code>.  For a real-world example, see the [Aunt Knowledge Graph]((GOAT, fix this link)) example section.</p>
 <p>These operations, along with the rules and theorems that apply to them, are referred to as the "path algebra".</p>
 <!-- GOAT, we're backing off the "space" terminology
 A data structure that support (at least some of) the path algebra is referred to as a "space". -->
 <h2 id="join-union"><a class="header" href="#join-union">Join (Union)</a></h2>
-<p><code>join</code> creates the union of multiple tries, so a path present in <em>any</em> operand will be present in the result.</p>
+<p><a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html#method.join"><code>join</code></a> creates the union of multiple tries, so a path present in <em>any</em> operand will be present in the result.</p>
 <h4 id="example"><a class="header" href="#example">Example</a></h4>
 <p>operand_0:</p>
 <pre><code class="language-txt">books:don_quixote
@@ -316,7 +325,7 @@ movies:star_wars
 music:take_the_a_train
 </code></pre>
 <h2 id="meet-intersection"><a class="header" href="#meet-intersection">Meet (Intersection)</a></h2>
-<p><code>meet</code> intersects multiple tries, so a path present in <em>all</em> operands will be present in the result</p>
+<p><a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html#method.meet"><code>meet</code></a> intersects multiple tries, so a path present in <em>all</em> operands will be present in the result</p>
 <h4 id="example-1"><a class="header" href="#example-1">Example</a></h4>
 <p>operand_0:</p>
 <pre><code class="language-txt">books:great_gatsby,the
@@ -335,7 +344,7 @@ movies:star_wars
 movies:casablanca
 </code></pre>
 <h2 id="subtract"><a class="header" href="#subtract">Subtract</a></h2>
-<p><code>subtract</code> removes all paths in one trie from another, so a path present in the <code>lvalue</code> trie that is not present in the <code>rvalue</code> trie will be present in the result.  Conceptually, <code>subtract</code> acts like a <code>meet</code> between the <code>lvalue</code> and the inverse of the <code>rvalue</code> - although currently there is no inverse operation for <code>PathMap</code>.</p>
+<p><a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html#method.subtract"><code>subtract</code></a> removes all paths in one trie from another, so a path present in the <code>lvalue</code> trie that is not present in the <code>rvalue</code> trie will be present in the result.  Conceptually, <code>subtract</code> acts like a <code>meet</code> between the <code>lvalue</code> and the inverse of the <code>rvalue</code> - although currently there is no inverse operation for <a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html"><code>PathMap</code></a>.</p>
 <h4 id="example-2"><a class="header" href="#example-2">Example</a></h4>
 <p>lvalue:</p>
 <pre><code class="language-txt">books:don_quixote
@@ -356,7 +365,7 @@ movies:casablanca
 music:take_the_a_train
 </code></pre>
 <h2 id="restrict"><a class="header" href="#restrict">Restrict</a></h2>
-<p><code>restrict</code> removes paths from one trie that do not have a corresponding prefix in another trie.  You can conceptualize <code>restrict</code> as a generalization of <code>meet</code>, where every path in the <code>rvalue</code> ends in a "wildcard".</p>
+<p><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.restrict"><code>restrict</code></a> removes paths from one trie that do not have a corresponding prefix in another trie.  You can conceptualize <code>restrict</code> as a generalization of <a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html#method.meet"><code>meet</code></a>, where every path in the <code>rvalue</code> ends in a "wildcard".</p>
 <h4 id="example-3"><a class="header" href="#example-3">Example</a></h4>
 <p>lvalue:</p>
 <pre><code class="language-txt">books:fiction:don_quixote
@@ -378,7 +387,7 @@ books:fiction:moby_dick
 movies:sci-fi:star_wars
 </code></pre>
 <h2 id="join-k-path-aka-drop-head"><a class="header" href="#join-k-path-aka-drop-head">Join K Path, aka Drop Head</a></h2>
-<p><code>join_k_path</code> collapses <code>n</code> bytes from all paths, joining together the sub-tries as it proceeds.</p>
+<p><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.join_k_path_into"><code>join_k_path_into</code></a> collapses <code>n</code> bytes from all paths, joining together the sub-tries as it proceeds.</p>
 <h4 id="example-4"><a class="header" href="#example-4">Example</a></h4>
 <p>lvalue:</p>
 <pre><code class="language-txt">books:don_quixote
@@ -395,14 +404,14 @@ moby_dick
 <p>WARNING: This mechanism is planned for rework, to allow a "policy" to be provided instead of forcing a <code>Lattice</code> implementation to be associated to the value type.  Therefore the current behaviors will not be explained further.</p>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="a-zipper-is-a-cursor-in-a-trie"><a class="header" href="#a-zipper-is-a-cursor-in-a-trie">A Zipper is a Cursor in a Trie</a></h1>
 <p>Zippers are persistent pointers that refer to a location within a trie, called the zipper's <code>focus</code>.  When an operation is applied through a zipper, it accesses and /or acts on the focus.  The advantage of zippers is that they don't require re-traversal of the in-memory data structure for each operation.</p>
-<p>A zipper is most often used to point to a location within a [PathMap], however a zipper may also operate within other kinds of tries.  One example is the [ACT] on-disk file format, which allows a trie to be explored without requiring the entire data structure to be loaded into memory.  Another example is a virtualized trie, such as an infinite trie that is defined parametrically.</p>
+<p>A zipper is most often used to point to a location within a <a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html"><code>PathMap</code></a>, however a zipper may also operate within other kinds of tries.  One example is the [ACT] on-disk file format, which allows a trie to be explored without requiring the entire data structure to be loaded into memory.  Another example is a virtualized trie, such as an infinite trie that is defined parametrically.</p>
 <h2 id="zipper-traits"><a class="header" href="#zipper-traits">Zipper Traits</a></h2>
 <p>Zipper capabilities are defined across a number of traits.  There are many different zipper objects depending on the function of the zipper and the underlying data structure it accesses.  Therefore it makes sense to treat zippers as generic types with the feature-specific trait bounds you require.</p>
 <div class="table-wrapper"><table><thead><tr><th>Trait</th><th>Purpose / Description</th></tr></thead><tbody>
 <tr><td><a href="./1.02.01_zipper_trait.html"><code>Zipper</code></a></td><td>Inspect the trie structure</td></tr>
 <tr><td><a href="./1.02.01_zipper_trait.html#zipperconcrete"><code>ZipperConcrete</code></a></td><td>Inspect structural sharing</td></tr>
 <tr><td><a href="./1.02.01_zipper_trait.html#zippersubtries"><code>ZipperSubtries</code></a></td><td>Make a map from a subtrie, or provide an operand to algebraic ops</td></tr>
-<tr><td><a href="./1.02.01_zipper_trait.html#zipperreadonlysubtries"><code>ZipperReadOnlySubtries</code></a></td><td>Create [<code>TrieRef</code>] objects</td></tr>
+<tr><td><a href="./1.02.01_zipper_trait.html#zipperreadonlysubtries"><code>ZipperReadOnlySubtries</code></a></td><td>Create <a href="https://docs.rs/pathmap/latest/pathmap/zipper/enum.TrieRef.html"><code>TrieRef</code></a> objects</td></tr>
 <tr><td><a href="./1.02.01_zipper_trait.html#zipperforking"><code>ZipperForking</code></a></td><td>Create temporary zippers</td></tr>
 <tr><td><a href="./1.02.02_zipper_values.html#zippervalues"><code>ZipperValues</code></a></td><td>Access values</td></tr>
 <tr><td><a href="./1.02.02_zipper_values.html#zipperreadonlyvalues"><code>ZipperReadOnlyValues</code></a></td><td>Access values with extended lifetime</td></tr>
@@ -417,72 +426,72 @@ moby_dick
 </tbody></table>
 </div>
 <h2 id="zipper-and-zipper-like-objects"><a class="header" href="#zipper-and-zipper-like-objects">Zipper and Zipper-like Objects</a></h2>
-<p>The <code>pathmap</code> crate provides a number of zipper and zipper-like objects with different capabilities and performance characteristics. It is also permissible to implement most (but not all) of the zipper traits on outside objects.  Therefore this is not a complete set of zippers, but includes the core types that work directly on [<code>PathMap</code>] tries.</p>
+<p>The <code>pathmap</code> crate provides a number of zipper and zipper-like objects with different capabilities and performance characteristics. It is also permissible to implement most (but not all) of the zipper traits on outside objects.  Therefore this is not a complete set of zippers, but includes the core types that work directly on <a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html"><code>PathMap</code></a> tries.</p>
 <div class="table-wrapper"><table><thead><tr><th>Object</th><th>Lifetime</th><th>Writing</th><th>Moving</th><th>Cost to Create</th><th>Primary Use Case</th></tr></thead><tbody>
-<tr><td>[<code>PathMap</code>]</td><td>'static</td><td>✓</td><td>✗</td><td>Med</td><td>Root data structure, stand-alone trie</td></tr>
-<tr><td>[<code>TrieRefBorrowed</code>]</td><td>Borrowed</td><td>✗</td><td>✗</td><td>Ultra Low</td><td>Quick focus access, no navigation</td></tr>
-<tr><td>[<code>TrieRefOwned</code>]</td><td>'static</td><td>✗</td><td>✗</td><td>Low</td><td>Focus access without lifetime, no navigation</td></tr>
-<tr><td>[<code>ReadZipper</code>]</td><td>Borrowed</td><td>✗</td><td>✓</td><td>Med</td><td>Reading, navigation and iteration</td></tr>
-<tr><td>[<code>ReadZipperOwned</code>]</td><td>'static</td><td>✗</td><td>✓</td><td>High</td><td>Reading, navigation and iteration, send across threads</td></tr>
-<tr><td>[<code>WriteZipper</code>]</td><td>Borrowed</td><td>✓</td><td>✓</td><td>Med</td><td>Trie modifications</td></tr>
-<tr><td>[<code>WriteZipperOwned</code>]</td><td>'static</td><td>✓</td><td>✓</td><td>High</td><td>Trie modifications, send across threads</td></tr>
+<tr><td><a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html"><code>PathMap</code></a></td><td>'static</td><td>✓</td><td>✗</td><td>Med</td><td>Root data structure, stand-alone trie</td></tr>
+<tr><td><a href="https://docs.rs/pathmap/latest/pathmap/zipper/struct.TrieRefBorrowed.html"><code>TrieRefBorrowed</code></a></td><td>Borrowed</td><td>✗</td><td>✗</td><td>Ultra Low</td><td>Quick focus access, no navigation</td></tr>
+<tr><td><a href="https://docs.rs/pathmap/latest/pathmap/zipper/struct.TrieRefOwned.html"><code>TrieRefOwned</code></a></td><td>'static</td><td>✗</td><td>✗</td><td>Low</td><td>Focus access without lifetime, no navigation</td></tr>
+<tr><td><a href="https://docs.rs/pathmap/latest/pathmap/zipper/struct.ReadZipperUntracked.html"><code>ReadZipper</code></a></td><td>Borrowed</td><td>✗</td><td>✓</td><td>Med</td><td>Reading, navigation and iteration</td></tr>
+<tr><td><a href="https://docs.rs/pathmap/latest/pathmap/zipper/struct.ReadZipperOwned.html"><code>ReadZipperOwned</code></a></td><td>'static</td><td>✗</td><td>✓</td><td>High</td><td>Reading, navigation and iteration, send across threads</td></tr>
+<tr><td><a href="https://docs.rs/pathmap/latest/pathmap/zipper/struct.WriteZipperUntracked.html"><code>WriteZipper</code></a></td><td>Borrowed</td><td>✓</td><td>✓</td><td>Med</td><td>Trie modifications</td></tr>
+<tr><td><a href="https://docs.rs/pathmap/latest/pathmap/zipper/struct.WriteZipperOwned.html"><code>WriteZipperOwned</code></a></td><td>'static</td><td>✓</td><td>✓</td><td>High</td><td>Trie modifications, send across threads</td></tr>
 </tbody></table>
 </div><div style="break-before: page; page-break-before: always;"></div><h1 id="the-base-zipper-trait"><a class="header" href="#the-base-zipper-trait">The Base Zipper Trait</a></h1>
-<p>The [<code>Zipper</code>] trait forms the foundation of all zipper types in PathMap. It provides the minimal interface needed to inspect the structure of the trie at the zipper's focus.  It is implemented on all zipper types.</p>
+<p>The <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.Zipper.html"><code>Zipper</code></a> trait forms the foundation of all zipper types in PathMap. It provides the minimal interface needed to inspect the structure of the trie at the zipper's focus.  It is implemented on all zipper types.</p>
 <p>The base trait defines three essential types of operations which are fundamental to all pathmap tries:</p>
 <h2 id="path-existence"><a class="header" href="#path-existence">Path Existence</a></h2>
 <ul>
-<li>[<code>path_exists</code>] returns whether the zipper's focus is positioned on a valid path within the trie. This is fundamental since zippers can be positioned on non-existent paths - locations that could potentially hold data but currently don't.</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.Zipper.html#tymethod.path_exists"><code>path_exists</code></a> returns whether the zipper's focus is positioned on a valid path within the trie. This is fundamental since zippers can be positioned on non-existent paths - locations that could potentially hold data but currently don't.</li>
 </ul>
 <h2 id="value-presence"><a class="header" href="#value-presence">Value Presence</a></h2>
 <ul>
-<li>[<code>is_val</code>] indicates whether there is a value stored at the current focus position. Note that a path can exist in the trie structure without necessarily having a value, and the trie may continue deeper from this point regardless of whether a value is present or not.</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.Zipper.html#tymethod.is_val"><code>is_val</code></a> indicates whether there is a value stored at the current focus position. Note that a path can exist in the trie structure without necessarily having a value, and the trie may continue deeper from this point regardless of whether a value is present or not.</li>
 </ul>
 <h2 id="child-branches"><a class="header" href="#child-branches">Child Branches</a></h2>
 <p>Two methods provide information about the trie structure below the current focus:</p>
 <ul>
-<li>[<code>child_count</code>] returns the number of child branches extending from the current node.</li>
-<li>[<code>child_mask</code>] returns a 256-bit mask indicating exactly which byte values have corresponding child branches.</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.Zipper.html#tymethod.child_count"><code>child_count</code></a> returns the number of child branches extending from the current node.</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.Zipper.html#tymethod.child_mask"><code>child_mask</code></a> returns a 256-bit mask indicating exactly which byte values have corresponding child branches.</li>
 </ul>
 <h2 id="zipperconcrete"><a class="header" href="#zipperconcrete">ZipperConcrete</a></h2>
-<p>The [<code>ZipperConcrete</code>] trait is implemented on zippers that traverse in-memory trie structures, as opposed to virtual tries or abstract projections.  It primarily provides the method to inspect structural sharing.</p>
+<p>The <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperConcrete.html"><code>ZipperConcrete</code></a> trait is implemented on zippers that traverse in-memory trie structures, as opposed to virtual tries or abstract projections.  It primarily provides the method to inspect structural sharing.</p>
 <ul>
-<li>[<code>is_shared</code>] returns whether the zipper's focus is at a location that may be accessed via multiple distinct paths (including from other maps). This information is useful for optimization but should never be relied upon for correctness, as sharing behavior can change due to internal operations like thread isolation or representation changes.</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperConcrete.html#tymethod.is_shared"><code>is_shared</code></a> returns whether the zipper's focus is at a location that may be accessed via multiple distinct paths (including from other maps). This information is useful for optimization but should never be relied upon for correctness, as sharing behavior can change due to internal operations like thread isolation or representation changes.</li>
 </ul>
 <h2 id="zippersubtries"><a class="header" href="#zippersubtries">ZipperSubtries</a></h2>
-<p>The [<code>ZipperSubtries</code>] trait provides methods for zippers that can access concrete subtries within [<code>PathMap</code>]s.  This trait is required to use a zipper as a source for <a href="ZipperWriting::graft"><code>graft</code></a> or to provide arguments to the <a href="./1.02.07_zipper_algebra.html">zipper algebraic operations</a></p>
+<p>The <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperSubtries.html"><code>ZipperSubtries</code></a> trait provides methods for zippers that can access concrete subtries within <a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html"><code>PathMap</code></a>s.  This trait is required to use a zipper as a source for <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.graft"><code>graft</code></a> or to provide arguments to the <a href="./1.02.07_zipper_algebra.html">zipper algebraic operations</a></p>
 <ul>
-<li>[<code>make_map</code>] creates a new [<code>PathMap</code>] containing everything below the zipper's focus. This allows extraction of the subtrie as an independent data structures.</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperSubtries.html#tymethod.make_map"><code>make_map</code></a> creates a new <a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html"><code>PathMap</code></a> containing everything below the zipper's focus. This allows extraction of the subtrie as an independent data structures.</li>
 </ul>
 <h2 id="zipperreadonlysubtries"><a class="header" href="#zipperreadonlysubtries">ZipperReadOnlySubtries</a></h2>
-<p>The [<code>ZipperReadOnlySubtries</code>] trait extends [<code>ZipperSubtries</code>] for read-only zippers, providing a mechanism to create [<code>TrieRef</code>] objects.</p>
+<p>The <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperReadOnlySubtries.html"><code>ZipperReadOnlySubtries</code></a> trait extends <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperSubtries.html"><code>ZipperSubtries</code></a> for read-only zippers, providing a mechanism to create <a href="https://docs.rs/pathmap/latest/pathmap/zipper/enum.TrieRef.html"><code>TrieRef</code></a> objects.</p>
 <ul>
-<li>[<code>trie_ref_at_path</code>] returns a [<code>TrieRef</code>] for a specified path relative to the current focus</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperReadOnlySubtries.html#tymethod.trie_ref_at_path"><code>trie_ref_at_path</code></a> returns a <a href="https://docs.rs/pathmap/latest/pathmap/zipper/enum.TrieRef.html"><code>TrieRef</code></a> for a specified path relative to the current focus</li>
 </ul>
 <h2 id="zipperforking"><a class="header" href="#zipperforking">ZipperForking</a></h2>
-<p>The [<code>ZipperForking</code>] trait enables creating temporary zippers from existing zippers.</p>
+<p>The <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperForking.html"><code>ZipperForking</code></a> trait enables creating temporary zippers from existing zippers.</p>
 <ul>
-<li>[<code>fork_read_zipper</code>] creates a new read-only zipper with its root at the current focus. The returned zipper implements [<code>ZipperAbsolutePath</code>] + [<code>ZipperIteration</code>] + [<code>ZipperValues</code>].  This is useful for constructing child zippers with different roots, creating read zippers from other zipper types, or creating zippers to pass to functions that take ownership. However, cloning the parent zipper is often preferable when you need to maintain the original zipper.</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperForking.html#tymethod.fork_read_zipper"><code>fork_read_zipper</code></a> creates a new read-only zipper with its root at the current focus. The returned zipper implements <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperAbsolutePath.html"><code>ZipperAbsolutePath</code></a> + <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperIteration.html"><code>ZipperIteration</code></a> + <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperValues.html"><code>ZipperValues</code></a>.  This is useful for constructing child zippers with different roots, creating read zippers from other zipper types, or creating zippers to pass to functions that take ownership. However, cloning the parent zipper is often preferable when you need to maintain the original zipper.</li>
 </ul>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="value-access"><a class="header" href="#value-access">Value Access</a></h1>
 <p>Several traits provide access to values stored in the trie; the difference between them is the duration for which the value reference must be borrowed.</p>
 <ul>
-<li>[<code>ZipperValues</code>] is avilable on most zipper types, and provides short-lived access to values.</li>
-<li>[<code>ZipperReadOnlyValues</code>] is only available on zippers that cannot modify the trie, and privides access to the same values but with a lifetime that allows the zipper to be moved while the borrow is still active.</li>
-<li>[<code>ZipperReadOnlyConditionalValues</code>] makes lifetime guarantees somewhere in the middle. It allows safe access and some amount of zipper movement, while ensuring it's impossible to modify or delete a value while it is actively borrowed.</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperValues.html"><code>ZipperValues</code></a> is avilable on most zipper types, and provides short-lived access to values.</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperReadOnlyValues.html"><code>ZipperReadOnlyValues</code></a> is only available on zippers that cannot modify the trie, and privides access to the same values but with a lifetime that allows the zipper to be moved while the borrow is still active.</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperReadOnlyConditionalValues.html"><code>ZipperReadOnlyConditionalValues</code></a> makes lifetime guarantees somewhere in the middle. It allows safe access and some amount of zipper movement, while ensuring it's impossible to modify or delete a value while it is actively borrowed.</li>
 </ul>
 <h2 id="zippervalues"><a class="header" href="#zippervalues">ZipperValues</a></h2>
-<p>The [<code>ZipperValues</code>] trait provides most zippers with the ability to access values of type <code>V</code> at the focus position.</p>
+<p>The <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperValues.html"><code>ZipperValues</code></a> trait provides most zippers with the ability to access values of type <code>V</code> at the focus position.</p>
 <h3 id="basic-value-access"><a class="header" href="#basic-value-access">Basic Value Access</a></h3>
-<p>The [<code>val</code>] method returns an <code>Option&lt;&amp;V&gt;</code> - <code>Some</code> containing a reference to the value if one exists at the focus, or <code>None</code> if the path exists but has no associated value.</p>
-<p>The returned reference has the same lifetime as the method call, which means you many modify the zipper (e.g. move its focus) while the borrow is active. For longer-lived references, use [<code>ZipperReadOnlyValues</code>] and [<code>ZipperReadOnlyConditionalValues</code>].</p>
+<p>The <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperValues.html#tymethod.val"><code>val</code></a> method returns an <code>Option&lt;&amp;V&gt;</code> - <code>Some</code> containing a reference to the value if one exists at the focus, or <code>None</code> if the path exists but has no associated value.</p>
+<p>The returned reference has the same lifetime as the method call, which means you many modify the zipper (e.g. move its focus) while the borrow is active. For longer-lived references, use <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperReadOnlyValues.html"><code>ZipperReadOnlyValues</code></a> and <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperReadOnlyConditionalValues.html"><code>ZipperReadOnlyConditionalValues</code></a>.</p>
 <h2 id="zipperreadonlyvalues"><a class="header" href="#zipperreadonlyvalues">ZipperReadOnlyValues</a></h2>
-<p>The [<code>ZipperReadOnlyValues</code>] trait provides the same value access as [<code>ZipperValues</code>] but with a lifetime parameter that is tied to the source of the value, irrespective of the zipper.  The zipper may be modified or even dropped, and the borrow remains valid.</p>
-<p>This trait is implemented on read-only zipper types where the underlying data structure's lifetime can be guaranteed, and will never be implemented alongside [<code>ZipperWriting</code>] on the same type.</p>
+<p>The <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperReadOnlyValues.html"><code>ZipperReadOnlyValues</code></a> trait provides the same value access as <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperValues.html"><code>ZipperValues</code></a> but with a lifetime parameter that is tied to the source of the value, irrespective of the zipper.  The zipper may be modified or even dropped, and the borrow remains valid.</p>
+<p>This trait is implemented on read-only zipper types where the underlying data structure's lifetime can be guaranteed, and will never be implemented alongside <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html"><code>ZipperWriting</code></a> on the same type.</p>
 <h2 id="zipperreadonlyconditionalvalues"><a class="header" href="#zipperreadonlyconditionalvalues">ZipperReadOnlyConditionalValues</a></h2>
-<p>The [<code>ZipperReadOnlyConditionalValues</code>] trait provides an intermediate approach between [<code>ZipperValues</code>] and [<code>ZipperReadOnlyValues</code>]. It uses a witness object to ensure the underlying values remain intact, while still allowing zipper modification.</p>
+<p>The <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperReadOnlyConditionalValues.html"><code>ZipperReadOnlyConditionalValues</code></a> trait provides an intermediate approach between <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperValues.html"><code>ZipperValues</code></a> and <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperReadOnlyValues.html"><code>ZipperReadOnlyValues</code></a>. It uses a witness object to ensure the underlying values remain intact, while still allowing zipper modification.</p>
 <h3 id="witness-based-access"><a class="header" href="#witness-based-access">Witness-Based Access</a></h3>
-<p>The trait introduces a [<code>witness</code>] method that returns a [<code>WitnessT</code>] type, which acts as a proof that the underlying data remains valid. The [<code>get_val_with_witness</code>] method then provides a reference with the witness's lifetime rather than relying on a borrow from the zipper.</p>
+<p>The trait introduces a <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperReadOnlyConditionalValues.html#tymethod.witness"><code>witness</code></a> method that returns a <code>WitnessT</code> type, which acts as a proof that the underlying data remains valid. The <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperReadOnlyConditionalValues.html#tymethod.get_val_with_witness"><code>get_val_with_witness</code></a> method then provides a reference with the witness's lifetime rather than relying on a borrow from the zipper.</p>
 <p>This design allows the zipper to be moved while ensuring that any borrowed values remain valid as long as the witness remains active.</p>
 <h3 id="example-usage"><a class="header" href="#example-usage">Example Usage</a></h3>
 <pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
@@ -528,88 +537,88 @@ assert_eq!(*nested_ref, "value");
 <div style="break-before: page; page-break-before: always;"></div><h1 id="paths-and-absolute-paths"><a class="header" href="#paths-and-absolute-paths">Paths and Absolute Paths</a></h1>
 <p>Some zippers maintain can expose their focus position within the trie as a <code>path</code>. The following traits expose access to the path buffer in some way.</p>
 <h2 id="zipper-relative-path"><a class="header" href="#zipper-relative-path">Zipper Relative Path</a></h2>
-<p>The [<code>path</code>] method in [<code>ZipperMoving</code>] returns the current path from the zipper's root to its focus as a byte slice. This represents the sequence of bytes traversed to reach the current focus position.</p>
+<p>The <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html#tymethod.path"><code>path</code></a> method in <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html"><code>ZipperMoving</code></a> returns the current path from the zipper's root to its focus as a byte slice. This represents the sequence of bytes traversed to reach the current focus position.</p>
 <p>Note that this path is relative to the zipper's root, which may not be the same as the absolute path from the original data structure's root if the zipper was created with a prefix or from a subtrie.</p>
 <h2 id="zipperabsolutepath"><a class="header" href="#zipperabsolutepath">ZipperAbsolutePath</a></h2>
-<p>The [<code>ZipperAbsolutePath</code>] trait provides methods to access a more complete path slice, including the [<code>origin_path</code>], and may extend above the zipper's root.</p>
+<p>The <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperAbsolutePath.html"><code>ZipperAbsolutePath</code></a> trait provides methods to access a more complete path slice, including the <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperAbsolutePath.html#tymethod.origin_path"><code>origin_path</code></a>, and may extend above the zipper's root.</p>
 <h3 id="origin-and-root-prefix-paths"><a class="header" href="#origin-and-root-prefix-paths">Origin and Root Prefix Paths</a></h3>
 <p>The trait provides two key methods:</p>
 <ul>
 <li>
-<p>[<code>origin_path</code>] returns the entire path from the zipper's origin to its current focus. The origin depends on how the zipper was created - for zippers created directly from a [<code>PathMap</code>], this starts at the map's root.</p>
+<p><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperAbsolutePath.html#tymethod.origin_path"><code>origin_path</code></a> returns the entire path from the zipper's origin to its current focus. The origin depends on how the zipper was created - for zippers created directly from a <a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html"><code>PathMap</code></a>, this starts at the map's root.</p>
 </li>
 <li>
-<p>[<code>root_prefix_path</code>] returns the path from the zipper's origin to the zipper's root. This value remains constant throughout the zipper's life and is unaffected by the focus position.</p>
+<p><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperAbsolutePath.html#tymethod.root_prefix_path"><code>root_prefix_path</code></a> returns the path from the zipper's origin to the zipper's root. This value remains constant throughout the zipper's life and is unaffected by the focus position.</p>
 </li>
 </ul>
 <p>The relationship between these paths is: <code>origin_path() == root_prefix_path() + path()</code>.</p>
-<p>After calling [<code>reset</code>] to return to the zipper's root, <code>root_prefix_path()</code> equals <code>origin_path()</code>.</p>
+<p>After calling <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html#tymethod.reset"><code>reset</code></a> to return to the zipper's root, <code>root_prefix_path()</code> equals <code>origin_path()</code>.</p>
 <h2 id="zipperpathbuffer"><a class="header" href="#zipperpathbuffer">ZipperPathBuffer</a></h2>
-<p>The [<code>ZipperPathBuffer</code>] trait provides low-level control over the zipper's internal path buffer management. This trait is primarily used for performance optimization.</p>
+<p>The <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperPathBuffer.html"><code>ZipperPathBuffer</code></a> trait provides low-level control over the zipper's internal path buffer management. This trait is primarily used for performance optimization.</p>
 <h3 id="buffer-management"><a class="header" href="#buffer-management">Buffer Management</a></h3>
 <p>The trait offers methods for direct buffer manipulation:</p>
 <ul>
-<li>[<code>prepare_buffers</code>] ensures the path buffer is allocated to facilitate zipper movement.  Normally buffer allocation is done lazily.</li>
-<li>[<code>reserve_buffers</code>] grows the internal buffers to accommodate larger paths and deeper node stacks, but never shrinks them.</li>
-<li>[<code>origin_path_assert_len</code>] provides unsafe access to the path buffer beyond its current length.</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperPathBuffer.html#tymethod.prepare_buffers"><code>prepare_buffers</code></a> ensures the path buffer is allocated to facilitate zipper movement.  Normally buffer allocation is done lazily.</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperPathBuffer.html#tymethod.reserve_buffers"><code>reserve_buffers</code></a> grows the internal buffers to accommodate larger paths and deeper node stacks, but never shrinks them.</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperPathBuffer.html#tymethod.origin_path_assert_len"><code>origin_path_assert_len</code></a> provides unsafe access to the path buffer beyond its current length.</li>
 </ul>
 <p>The buffer management is designed to minimize allocations during zipper operations by pre-allocating the buffers for expected path lengths and traversal depths, so that the buffer can be sized once, instead of incurring multiple reallocs.</p>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="zippermoving"><a class="header" href="#zippermoving">ZipperMoving</a></h1>
-<p>Some zippers allow the focus to be moved, which is done using the methods in the [<code>ZipperMoving</code>] trait. It is almost always faster to move a zipper's focus than to create a new zipper. Moving to a longer path is called <code>descending</code> while moving to a shorter path is called <code>ascending</code>.</p>
+<p>Some zippers allow the focus to be moved, which is done using the methods in the <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html"><code>ZipperMoving</code></a> trait. It is almost always faster to move a zipper's focus than to create a new zipper. Moving to a longer path is called <code>descending</code> while moving to a shorter path is called <code>ascending</code>.</p>
 <p>The <code>ZipperMoving</code> trait provides methods to navigate through the trie. It provides both fine-grained single-step movement and higher-level jumping methods.</p>
 <p>Descending is not limited in any way, and moving the focus to non-existent paths is one of the ways new paths are created by zippers with writing capability.  When ascending, the zipper's focus cannot be moved above the zipper's <strong>root</strong>. The root is the highest possible position for the zipper's focus.</p>
 <h2 id="reset-and-the-root-position"><a class="header" href="#reset-and-the-root-position">Reset and the Root Position</a></h2>
 <ul>
-<li>[<code>reset</code>] moves the focus back to the zipper's root.</li>
-<li>[<code>at_root</code>] checks if the zipper is at its root position.</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html#tymethod.reset"><code>reset</code></a> moves the focus back to the zipper's root.</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html#tymethod.at_root"><code>at_root</code></a> checks if the zipper is at its root position.</li>
 </ul>
 <h2 id="absolute-positioning"><a class="header" href="#absolute-positioning">Absolute Positioning</a></h2>
 <ul>
-<li>[<code>move_to_path</code>] moves the zipper's focus directly to a specific path relative to the zipper's root.</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html#tymethod.move_to_path"><code>move_to_path</code></a> moves the zipper's focus directly to a specific path relative to the zipper's root.</li>
 </ul>
 <h2 id="stepping-vs-jumping"><a class="header" href="#stepping-vs-jumping">Stepping vs. Jumping</a></h2>
 <p>Zippers may be descended and ascended either by stepping an absolute number of elements, or by jumping to features such as branches, values, or the end of the path. In general, moving by jumping will be faster than stepping.</p>
 <h3 id="stepping-methods"><a class="header" href="#stepping-methods">Stepping Methods</a></h3>
 <p>These methods move the zipper by specific byte distances</p>
 <ul>
-<li>[<code>descend_to_byte</code>] descends down one level to the specified child byte</li>
-<li>[<code>descend_indexed_byte</code>] descends one byte to the nth child branch (by index in the child mask)</li>
-<li>[<code>descend_first_byte</code>] moves down to the first child branch</li>
-<li>[<code>ascend</code>] moves up a specified number of bytes toward the root</li>
-<li>[<code>ascend_byte</code>] moves up exactly one byte (equivalent to <code>ascend(1)</code>)</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html#tymethod.descend_to_byte"><code>descend_to_byte</code></a> descends down one level to the specified child byte</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html#tymethod.descend_indexed_byte"><code>descend_indexed_byte</code></a> descends one byte to the nth child branch (by index in the child mask)</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html#tymethod.descend_first_byte"><code>descend_first_byte</code></a> moves down to the first child branch</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html#tymethod.ascend"><code>ascend</code></a> moves up a specified number of bytes toward the root</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html#tymethod.ascend_byte"><code>ascend_byte</code></a> moves up exactly one byte (equivalent to <code>ascend(1)</code>)</li>
 </ul>
 <h3 id="jumping-methods"><a class="header" href="#jumping-methods">Jumping Methods</a></h3>
 <p>These methods move the zipper to positions based on trie features:</p>
 <ul>
-<li>[<code>descend_to</code>] moves to a path relative to the current focus position</li>
-<li>[<code>descend_to_existing</code>] follows a path, stopping if a non-existent path byte is encountered</li>
-<li>[<code>descend_to_val</code>] similar to <code>descend_to_existing</code> but also stops if a value is encountered</li>
-<li>[<code>descend_until</code>] descends until a position with multiple children or a value is encountered</li>
-<li>[<code>ascend_until</code>] ascends until reaching a position with multiple children, a value, or the root</li>
-<li>[<code>ascend_until_branch</code>] ascends until reaching a position with multiple children, skipping values</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html#tymethod.descend_to"><code>descend_to</code></a> moves to a path relative to the current focus position</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html#tymethod.descend_to_existing"><code>descend_to_existing</code></a> follows a path, stopping if a non-existent path byte is encountered</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html#tymethod.descend_to_val"><code>descend_to_val</code></a> similar to <code>descend_to_existing</code> but also stops if a value is encountered</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html#tymethod.descend_until"><code>descend_until</code></a> descends until a position with multiple children or a value is encountered</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html#tymethod.ascend_until"><code>ascend_until</code></a> ascends until reaching a position with multiple children, a value, or the root</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html#tymethod.ascend_until_branch"><code>ascend_until_branch</code></a> ascends until reaching a position with multiple children, skipping values</li>
 </ul>
 <h2 id="sibling-navigation"><a class="header" href="#sibling-navigation">Sibling Navigation</a></h2>
 <ul>
-<li>[<code>to_next_sibling_byte</code>] moves to the next sibling at the current level</li>
-<li>[<code>to_prev_sibling_byte</code>] moves to the previous sibling at the current level</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html#tymethod.to_next_sibling_byte"><code>to_next_sibling_byte</code></a> moves to the next sibling at the current level</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html#tymethod.to_prev_sibling_byte"><code>to_prev_sibling_byte</code></a> moves to the previous sibling at the current level</li>
 </ul>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="iteration-using-a-zipper"><a class="header" href="#iteration-using-a-zipper">Iteration using a Zipper</a></h1>
 <p>Zippers can facilitate several different iteration strategies to systematically explore a trie.</p>
 <h2 id="zipperiteration"><a class="header" href="#zipperiteration">ZipperIteration</a></h2>
-<p>The [<code>ZipperIteration</code>] trait extends [<code>ZipperMoving</code>] to provides methods for traversal of the trie structure.</p>
+<p>The <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperIteration.html"><code>ZipperIteration</code></a> trait extends <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html"><code>ZipperMoving</code></a> to provides methods for traversal of the trie structure.</p>
 <h3 id="path-byte-based-iteration"><a class="header" href="#path-byte-based-iteration">Path-Byte Based Iteration</a></h3>
 <ul>
-<li>[<code>to_next_step</code>] moves the zipper to the next existing position in the trie structure, regardless of whether it contains a value. Calling this method repeatedly will cycle through through all existing positions in the trie, visiting each position once before visiting any position twice.  If the focus is not at a leaf, this method descends.  If it is at a leaf, it ascends repeatedly until finding a sibling, then moves to that sibling.</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperIteration.html#tymethod.to_next_step"><code>to_next_step</code></a> moves the zipper to the next existing position in the trie structure, regardless of whether it contains a value. Calling this method repeatedly will cycle through through all existing positions in the trie, visiting each position once before visiting any position twice.  If the focus is not at a leaf, this method descends.  If it is at a leaf, it ascends repeatedly until finding a sibling, then moves to that sibling.</li>
 </ul>
 <h3 id="value-based-iteration"><a class="header" href="#value-based-iteration">Value Based Iteration</a></h3>
 <ul>
-<li>[<code>to_next_val</code>] advances the zipper to the next position containing a value, using depth-first traversal.  Calling this method repeatedly will visit each position containing a value once, before visiting any position twice.</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperIteration.html#tymethod.to_next_val"><code>to_next_val</code></a> advances the zipper to the next position containing a value, using depth-first traversal.  Calling this method repeatedly will visit each position containing a value once, before visiting any position twice.</li>
 </ul>
 <h3 id="k-path-iteration"><a class="header" href="#k-path-iteration">K-Path Iteration</a></h3>
 <p>The <code>k_path</code> methods allow iterating over children at depth <code>k</code> relative to the focus (or starting focus).  This enables efficiently visiting all paths at a specific distances from a common root, which is useful for certain algorithmic patterns.  For example, if your trie contains a number of 4-byte data types (e.g. record IDs, etc.), you can visit the subtrie below each one using a <code>k_path</code> iteration.</p>
 <ul>
-<li>[<code>descend_first_k_path</code>] descends <code>k</code> bytes from the current focus, following the first child at each branch until reaching the target depth.</li>
-<li>[<code>to_next_k_path</code>] moves to the next position at the same depth level, useful for systematically exploring all paths of a given length.</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperIteration.html#tymethod.descend_first_k_path"><code>descend_first_k_path</code></a> descends <code>k</code> bytes from the current focus, following the first child at each branch until reaching the target depth.</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperIteration.html#tymethod.to_next_k_path"><code>to_next_k_path</code></a> moves to the next position at the same depth level, useful for systematically exploring all paths of a given length.</li>
 </ul>
 <h4 id="example-iterating-fixed-length-records"><a class="header" href="#example-iterating-fixed-length-records">Example: Iterating Fixed-Length Records</a></h4>
 <pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
@@ -647,76 +656,76 @@ if zipper.descend_first_k_path(4) {
 // Note: "ab:" is skipped (too short), longer paths also skipped
 <span class="boring">}</span></code></pre></pre>
 <h2 id="zipperreadonlyiteration"><a class="header" href="#zipperreadonlyiteration">ZipperReadOnlyIteration</a></h2>
-<p>The [<code>ZipperReadOnlyIteration</code>] trait combines [<code>ZipperReadOnlyValues</code>] with [<code>ZipperIteration</code>] to provide iteration over values, exposing the same pattern as the <code>std</code> Rust <a href="https://doc.rust-lang.org/std/iter/trait.Iterator.html"><code>Iterator</code></a> trait.</p>
+<p>The <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperReadOnlyIteration.html"><code>ZipperReadOnlyIteration</code></a> trait combines <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperReadOnlyValues.html"><code>ZipperReadOnlyValues</code></a> with <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperIteration.html"><code>ZipperIteration</code></a> to provide iteration over values, exposing the same pattern as the <code>std</code> Rust <a href="https://doc.rust-lang.org/std/iter/trait.Iterator.html"><code>Iterator</code></a> trait.</p>
 <ul>
-<li>[<code>to_next_get_val</code>] combines the functionality of [<code>to_next_val</code>] with [<code>get_val</code>], returning <code>Some(&amp;'a V)</code> if positioned at a value, or <code>None</code> if iteration is complete.</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperReadOnlyIteration.html#tymethod.to_next_get_val"><code>to_next_get_val</code></a> combines the functionality of <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperIteration.html#tymethod.to_next_val"><code>to_next_val</code></a> with <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperValues.html#tymethod.val"><code>val</code></a>, returning <code>Some(&amp;'a V)</code> if positioned at a value, or <code>None</code> if iteration is complete.</li>
 </ul>
 <h2 id="zipperreadonlyconditionaliteration"><a class="header" href="#zipperreadonlyconditionaliteration">ZipperReadOnlyConditionalIteration</a></h2>
-<p>The [<code>ZipperReadOnlyConditionalIteration</code>] provides the same functionality as <code>ZipperReadOnlyIteration</code> but for zipper types that require a <code>witness</code> type.  See [<code>ZipperReadOnlyConditionalValues</code>] for more discussion on the use of <code>witness</code> types.</p>
+<p>The <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.%60ZipperReadOnlyConditionalIteration%60.html"><code>ZipperReadOnlyConditionalIteration</code></a> provides the same functionality as <code>ZipperReadOnlyIteration</code> but for zipper types that require a <code>witness</code> type.  See <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperReadOnlyConditionalValues.html"><code>ZipperReadOnlyConditionalValues</code></a> for more discussion on the use of <code>witness</code> types.</p>
 <ul>
-<li>[<code>to_next_get_val_with_witness</code>] behaves like [<code>ZipperReadOnlyIteration::to_next_get_val</code>], but requires a <code>witness</code> to guarantee the lifetime of the returned references.</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperReadOnlyConditionalIteration.html#tymethod.to_next_get_val_with_witness"><code>to_next_get_val_with_witness</code></a> behaves like <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperReadOnlyIteration.html#tymethod.to_next_get_val"><code>ZipperReadOnlyIteration::to_next_get_val</code></a>, but requires a <code>witness</code> to guarantee the lifetime of the returned references.</li>
 </ul>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="modifying-the-trie"><a class="header" href="#modifying-the-trie">Modifying the Trie</a></h1>
-<p>The [<code>ZipperWriting</code>] trait provides methods to modify the trie structure and values. This trait provides comprehensive functionality for creating, updating, and removing data within the trie.</p>
+<p>The <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html"><code>ZipperWriting</code></a> trait provides methods to modify the trie structure and values. This trait provides comprehensive functionality for creating, updating, and removing data within the trie.</p>
 <h2 id="direct-value-access"><a class="header" href="#direct-value-access">Direct Value Access</a></h2>
 <ul>
-<li>[<code>get_val_mut</code>] returns a mutable reference to the value at the focus, or <code>None</code> if no value exists</li>
-<li>[<code>set_val</code>] sets the value at the focus, returning any previously existing value</li>
-<li>[<code>remove_val</code>] removes the value at the focus, optionally pruning dangling paths</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.get_val_mut"><code>get_val_mut</code></a> returns a mutable reference to the value at the focus, or <code>None</code> if no value exists</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.set_val"><code>set_val</code></a> sets the value at the focus, returning any previously existing value</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.remove_val"><code>remove_val</code></a> removes the value at the focus, optionally pruning dangling paths</li>
 </ul>
 <h2 id="upsert-value-access-create-or-update"><a class="header" href="#upsert-value-access-create-or-update">Upsert Value Access (Create-Or-Update)</a></h2>
 <ul>
-<li>[<code>get_val_or_set_mut</code>] returns a mutable reference to the value at the focus, inserting the provided default if no value exists</li>
-<li>[<code>get_val_or_set_mut_with</code>] similar to above, but uses a closure to generate the default value when needed</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.get_val_or_set_mut"><code>get_val_or_set_mut</code></a> returns a mutable reference to the value at the focus, inserting the provided default if no value exists</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.get_val_or_set_mut_with"><code>get_val_or_set_mut_with</code></a> similar to above, but uses a closure to generate the default value when needed</li>
 </ul>
 <h2 id="path-creation-and-removal"><a class="header" href="#path-creation-and-removal">Path Creation and Removal</a></h2>
 <ul>
-<li>[<code>create_path</code>] ensures a path exists to the current focus, creating intermediate nodes as needed</li>
-<li>[<code>prune_path</code>] removes dangling path segments above the focus that have no values or branches</li>
-<li>[<code>prune_ascend</code>] combines pruning with ascension, moving to the first non-dangling path</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.create_path"><code>create_path</code></a> ensures a path exists to the current focus, creating intermediate nodes as needed</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.prune_path"><code>prune_path</code></a> removes dangling path segments above the focus that have no values or branches</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.prune_ascend"><code>prune_ascend</code></a> combines pruning with ascension, moving to the first non-dangling path</li>
 </ul>
 <h2 id="subtrie-shifting"><a class="header" href="#subtrie-shifting">Subtrie Shifting</a></h2>
 <ul>
-<li>[<code>insert_prefix</code>] adds a prefix to all downstream paths from the focus</li>
-<li>[<code>remove_prefix</code>] removes the specified number of bytes from paths above the focus</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.insert_prefix"><code>insert_prefix</code></a> adds a prefix to all downstream paths from the focus</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.remove_prefix"><code>remove_prefix</code></a> removes the specified number of bytes from paths above the focus</li>
 </ul>
 <h2 id="subtrie-moving-and-copying"><a class="header" href="#subtrie-moving-and-copying">Subtrie Moving and Copying</a></h2>
 <ul>
-<li>[<code>graft</code>] replaces the subtrie below the focus with content from another zipper's focus</li>
-<li>[<code>graft_map</code>] replaces the subtrie below the focus with the contents of a [<code>PathMap</code>]</li>
-<li>[<code>take_map</code>] extracts the subtrie below the focus into a new [<code>PathMap</code>], removing it from the original</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.graft"><code>graft</code></a> replaces the subtrie below the focus with content from another zipper's focus</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.graft_map"><code>graft_map</code></a> replaces the subtrie below the focus with the contents of a <a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html"><code>PathMap</code></a></li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.take_map"><code>take_map</code></a> extracts the subtrie below the focus into a new <a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html"><code>PathMap</code></a>, removing it from the original</li>
 </ul>
 <h2 id="branch-removal"><a class="header" href="#branch-removal">Branch Removal</a></h2>
 <ul>
-<li>[<code>remove_branches</code>] removes all child branches below the focus</li>
-<li>[<code>remove_unmasked_branches</code>] selectively removes branches based on a byte mask</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.remove_branches"><code>remove_branches</code></a> removes all child branches below the focus</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.remove_unmasked_branches"><code>remove_unmasked_branches</code></a> selectively removes branches based on a byte mask</li>
 </ul>
 <h2 id="pruning-behavior"><a class="header" href="#pruning-behavior">Pruning Behavior</a></h2>
 <p>Many operations accept a <code>prune</code> parameter that controls whether dangling paths should be automatically cleaned up. When <code>prune</code> is <code>true</code>, the operation will remove any path segments that become empty, aka "dangling" (no values, and no further downstream branches) as a result of the modification.</p>
 <p>Automatic pruning helps maintain a compact trie structure by removing unnecessary nodes, but can be counter-productive when you plan to perform additional operations that might reuse those paths.</p>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="algebra-on-subtries"><a class="header" href="#algebra-on-subtries">Algebra on Subtries</a></h1>
-<p>The [<code>ZipperWriting</code>] trait includes algebraic operations that operate on subtries below a zipper's focus.</p>
+<p>The <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html"><code>ZipperWriting</code></a> trait includes algebraic operations that operate on subtries below a zipper's focus.</p>
 <p>These methods provide the same fundamental operations as the whole-map operations described in <a href="./1.01.00_algebraic_ops.html">Algebraic Operations on Whole Maps</a>, but applied to specific subtries within a larger trie structure.  This enables surgical modification of specific portions of large data structures, while leaving the rest of the structure intact.</p>
 <h2 id="join-operations"><a class="header" href="#join-operations">Join Operations</a></h2>
 <ul>
-<li>[<code>join_into</code>] performs a <a href="./1.01.00_algebraic_ops.html#join-union">join</a> on the subtrie at the current focus with a subtrie from another zipper</li>
-<li>[<code>join_map</code>] joins a [<code>PathMap</code>] into the current subtrie, consuming the map</li>
-<li>[<code>join_into_take</code>] joins and consumes the source subtrie from another write zipper</li>
-<li>[<code>join_k_path_into</code>] performs <a href="./1.01.00_algebraic_ops.html#join-k-path-aka-drop-head">join_k_path</a> operation on the current subtrie</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.join_into"><code>join_into</code></a> performs a <a href="./1.01.00_algebraic_ops.html#join-union">join</a> on the subtrie at the current focus with a subtrie from another zipper</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.join_map"><code>join_map</code></a> joins a <a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html"><code>PathMap</code></a> into the current subtrie, consuming the map</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.join_into_take"><code>join_into_take</code></a> joins and consumes the source subtrie from another write zipper</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.join_k_path_into"><code>join_k_path_into</code></a> performs <a href="./1.01.00_algebraic_ops.html#join-k-path-aka-drop-head">join_k_path</a> operation on the current subtrie</li>
 </ul>
 <h2 id="meet-operations"><a class="header" href="#meet-operations">Meet Operations</a></h2>
 <ul>
-<li>[<code>meet_into</code>] performs a <a href="./1.01.00_algebraic_ops.html#meet-intersection">meet</a> on the subtrie at the current focus with a subtrie from another zipper</li>
-<li>[<code>meet_2</code>] experimental operation that meets the current subtrie with two other subtries simultaneously</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.meet_into"><code>meet_into</code></a> performs a <a href="./1.01.00_algebraic_ops.html#meet-intersection">meet</a> on the subtrie at the current focus with a subtrie from another zipper</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.meet_2"><code>meet_2</code></a> experimental operation that meets the current subtrie with two other subtries simultaneously</li>
 </ul>
 <h2 id="subtract-operations"><a class="header" href="#subtract-operations">Subtract Operations</a></h2>
 <ul>
-<li>[<code>subtract_into</code>] performs <a href="./1.01.00_algebraic_ops.html#subtract">subtract</a> on the subtrie at the current focus, subtracting a subtrie from another zipper</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.subtract_into"><code>subtract_into</code></a> performs <a href="./1.01.00_algebraic_ops.html#subtract">subtract</a> on the subtrie at the current focus, subtracting a subtrie from another zipper</li>
 </ul>
 <h2 id="restrict-operations"><a class="header" href="#restrict-operations">Restrict Operations</a></h2>
 <ul>
-<li>[<code>restrict</code>] performs <a href="./1.01.00_algebraic_ops.html#restrict">restrict</a> on the subtrie at the current focus using a subtrie from another zipper</li>
-<li>[<code>restricting</code>] populates "stem" paths in the current subtrie with corresponding subtries from the source</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.restrict"><code>restrict</code></a> performs <a href="./1.01.00_algebraic_ops.html#restrict">restrict</a> on the subtrie at the current focus using a subtrie from another zipper</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.restricting"><code>restricting</code></a> populates "stem" paths in the current subtrie with corresponding subtries from the source</li>
 </ul>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="creating-multiple-zippers-in-the-same-map"><a class="header" href="#creating-multiple-zippers-in-the-same-map">Creating Multiple Zippers in the Same Map</a></h1>
 <p>Sometimes you need a write-enabled zipper along side one or more other zippers in the same map.  This primarily happens if you want to:</p>
@@ -724,19 +733,19 @@ if zipper.descend_first_k_path(4) {
 <li>Use an algebraic operation to write results into the same map that also holds the arguments</li>
 <li>Use zippers to parallelize work over multiple threads</li>
 </ul>
-<p>Creating multiple zippers in the same map is possible and very handy.  That's what the [<code>ZipperHead</code>] object is designed to enable.</p>
+<p>Creating multiple zippers in the same map is possible and very handy.  That's what the <a href="https://docs.rs/pathmap/latest/pathmap/zipper/struct.ZipperHead.html"><code>ZipperHead</code></a> object is designed to enable.</p>
 <h2 id="making-multiple-zippers"><a class="header" href="#making-multiple-zippers">Making Multiple Zippers</a></h2>
-<p>The normal [<code>PathMap</code>] methods to create write-enabled zippers, ie. <a href="PathMap::write_zipper"><code>write_zipper</code></a> and <a href="PathMap::write_zipper_at_path"><code>write_zipper_at_path</code></a> require an <code>&amp;mut</code> borrow of the map.  This prevents a write-enabled zipper from being created while any other zipper simultaneously exists in that map (for reading or writing).  This can be very obnoxious, especially when you are working within a single large map.</p>
-<p>[<code>ZipperHead</code>] provides an alternative API to create zippers, that allows the exclusivity rules to be checked at runtime, rather than statically by the Rust borrow checker.</p>
-<p>NOTE: Using [<code>ZipperHead</code>] methods comes with a high runtime cost relative to using the [<code>PathMap</code>] methods.  So don't use a <code>ZipperHead</code> unless you need to.</p>
-<p>WARNING: Creating a write zipper from a <code>ZipperHead</code> has the side effect of creating the path up to the zipper's root.  Then dropping the write zipper will leave a dangling path if no further trie structure was added by the write zipper.  If this is unacceptable, call [<code>cleanup_write_zipper</code>].</p>
+<p>The normal <a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html"><code>PathMap</code></a> methods to create write-enabled zippers, ie. <a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html#method.write_zipper"><code>write_zipper</code></a> and <a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html#method.write_zipper_at_path"><code>write_zipper_at_path</code></a> require an <code>&amp;mut</code> borrow of the map.  This prevents a write-enabled zipper from being created while any other zipper simultaneously exists in that map (for reading or writing).  This can be very obnoxious, especially when you are working within a single large map.</p>
+<p><a href="https://docs.rs/pathmap/latest/pathmap/zipper/struct.ZipperHead.html"><code>ZipperHead</code></a> provides an alternative API to create zippers, that allows the exclusivity rules to be checked at runtime, rather than statically by the Rust borrow checker.</p>
+<p>NOTE: Using <a href="https://docs.rs/pathmap/latest/pathmap/zipper/struct.ZipperHead.html"><code>ZipperHead</code></a> methods comes with a high runtime cost relative to using the <a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html"><code>PathMap</code></a> methods.  So don't use a <code>ZipperHead</code> unless you need to.</p>
+<p>WARNING: Creating a write zipper from a <code>ZipperHead</code> has the side effect of creating the path up to the zipper's root.  Then dropping the write zipper will leave a dangling path if no further trie structure was added by the write zipper.  If this is unacceptable, call <a href="https://docs.rs/pathmap/latest/pathmap/zipper/struct.ZipperHead.html#method.cleanup_write_zipper"><code>cleanup_write_zipper</code></a>.</p>
 <h3 id="zipper-exclusivity-rules"><a class="header" href="#zipper-exclusivity-rules">Zipper Exclusivity Rules</a></h3>
 <p>A zipper is a cursor to read and/or write into a location in a trie.  By extension it is also a permission to perform that reading / writing.  Analogous to the borrow checker's rules, zippers under a <code>ZipperHead</code> must obey the following:</p>
 <blockquote>
 <p>For any reachable path, there can either be one write-enabled zipper, or many read-only zippers, but never both at the same time.</p>
 </blockquote>
 <p>An example trie containing the paths: <code>["internal", "internet", "interval", "integer", "integral", "integration", "integrity", "intolerable", "intone"]</code> looks like the diagram below.</p>
-<p>Let's create a [<code>ReadZipper</code>] at the path: <code>"integ"</code> and a [<code>WriteZipper</code>] at the path <code>"intern"</code>.  Notice in the diagram that paths in the trie accessible to the <code>ReadZipper</code> are <strong><span style="color:yellow">yellow</span></strong>.  Additional <code>ReadZipper</code>s may be created on any of these nodes.</p>
+<p>Let's create a <a href="https://docs.rs/pathmap/latest/pathmap/zipper/struct.ReadZipperUntracked.html"><code>ReadZipper</code></a> at the path: <code>"integ"</code> and a <a href="https://docs.rs/pathmap/latest/pathmap/zipper/struct.WriteZipperUntracked.html"><code>WriteZipper</code></a> at the path <code>"intern"</code>.  Notice in the diagram that paths in the trie accessible to the <code>ReadZipper</code> are <strong><span style="color:yellow">yellow</span></strong>.  Additional <code>ReadZipper</code>s may be created on any of these nodes.</p>
 <p>Paths accessible to the <code>WriteZipper</code> are <strong><span style="color:red">red</span></strong>, and they are reserved strictly for this zipper, while it exists.</p>
 <p>The paths in <strong><span style="color:blue">blue</span></strong> are free for a zipper of any type to be created.</p>
 <p>The paths in <strong><span style="color:grey">grey</span></strong> are not a accessible to any zippers.  This is because any zipper created at those paths could descend to the exclusive <strong><span style="color:red">red</span></strong> paths held by the <code>WriteZipper</code>.</p>
@@ -779,7 +788,7 @@ assert_eq!(map.get_val_at(b"data:0000:result"), Some(&amp;200));
 assert_eq!(map.get_val_at(b"data:0001:result"), Some(&amp;400));
 <span class="boring">}</span></code></pre></pre>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="multi-threading-patterns"><a class="header" href="#multi-threading-patterns">Multi-threading Patterns</a></h1>
-<p>Many zipper types implement [<code>Send</code>] and/or [<code>Sync</code>] meaning it is legal to send zippers across channels to distribute work to multiple threads, working in the same underlying trie.  The zipper exclusivity rules uphold the guarantees that prevent data races.</p>
+<p>Many zipper types implement <a href="https://doc.rust-lang.org/std/marker/trait.Send.html"><code>Send</code></a> and/or <a href="https://doc.rust-lang.org/std/marker/trait.Sync.html"><code>Sync</code></a> meaning it is legal to send zippers across channels to distribute work to multiple threads, working in the same underlying trie.  The zipper exclusivity rules uphold the guarantees that prevent data races.</p>
 <p>NOTE: Rust's default allocator tends to become the bottleneck when creating and editing lots of trie paths in parallel.  Experimentally we have found that <code>jemalloc</code> alleviates this issue, and the <code>jemalloc</code> crate feature can be enabled to switch the default allocator for the process.</p>
 <h2 id="parallel-example"><a class="header" href="#parallel-example">Parallel Example</a></h2>
 <p>The code below will spawn parallel threads, and make a deep copy of every item in the <code>"in</code> subtrie into the <code>"out"</code> subtrie.  This just illustrates one possible approach to distributing a workload across multiple threads and many other patterns are possible.</p>
@@ -879,7 +888,7 @@ drop(zipper_head);
 <p>Many abstract zipper types work using other zippers as parameters.  This allows zippers to be combined to create virtual tries with the desired characteristics.</p>
 <p>NOTE: The current set of abstract zippers reflects what we needed to build MORK, as opposed to a deliberate process to create a complete API.  If you have ideas or needs that aren't addressed, please consider adding other abstract zippers, or reach out and discuss your use case.</p>
 <h3 id="prefixzipper"><a class="header" href="#prefixzipper">PrefixZipper</a></h3>
-<p>[<code>PrefixZipper</code>] wraps another zipper and prepends an arbitrary path prefix to the wrapped zipper's space. This allows creating a virtual trie that appears to be rooted at a different location.</p>
+<p><a href="https://docs.rs/pathmap/latest/pathmap/zipper/struct.PrefixZipper.html"><code>PrefixZipper</code></a> wraps another zipper and prepends an arbitrary path prefix to the wrapped zipper's space. This allows creating a virtual trie that appears to be rooted at a different location.</p>
 <pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span><span class="boring">extern crate pathmap;
@@ -895,7 +904,7 @@ assert_eq!(rz.origin_path(), b"origin.prefix.A");
 assert_eq!(rz.path(), b"prefix.A");
 <span class="boring">}</span></code></pre></pre>
 <h3 id="overlayzipper"><a class="header" href="#overlayzipper">OverlayZipper</a></h3>
-<p>[<code>OverlayZipper</code>] traverses a virtual trie formed by fusing two other zippers. It combines the path structures of both source zippers, and has configurable value mapping to reconcile the values in the final virtual trie.</p>
+<p><a href="https://docs.rs/pathmap/latest/pathmap/zipper/struct.OverlayZipper.html"><code>OverlayZipper</code></a> traverses a virtual trie formed by fusing two other zippers. It combines the path structures of both source zippers, and has configurable value mapping to reconcile the values in the final virtual trie.</p>
 <pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span><span class="boring">extern crate pathmap;
@@ -922,8 +931,8 @@ overlay.descend_to(b"only_b");
 assert_eq!(overlay.val(), Some(&amp;"b_value"));
 <span class="boring">}</span></code></pre></pre>
 <h3 id="polyzipper"><a class="header" href="#polyzipper">PolyZipper</a></h3>
-<p>[<code>PolyZipper</code>] is a derive macro that enables creating polymorphic zippers - enum-based zippers that can represent different underlying zipper types and dispatch to the appropriate implementation at runtime. This is conceptually similar to using <code>&amp;dyn</code> trait objects, but with enum-based dispatch.</p>
-<p>The macro automatically generates implementations for most zipper traits ([<code>Zipper</code>], [<code>ZipperMoving</code>], [<code>ZipperIteration</code>], etc.) by dispatching each method call to the appropriate variant. Note that [<code>ZipperForking</code>] is intentionally not implemented, as the mapping between child zipper types and output types is not always straightforward and should be implemented manually when needed.</p>
+<p><a href="https://docs.rs/pathmap/latest/pathmap/zipper/derive.PolyZipper.html"><code>PolyZipper</code></a> is a derive macro that enables creating polymorphic zippers - enum-based zippers that can represent different underlying zipper types and dispatch to the appropriate implementation at runtime. This is conceptually similar to using <code>&amp;dyn</code> trait objects, but with enum-based dispatch.</p>
+<p>The macro automatically generates implementations for most zipper traits (<a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.Zipper.html"><code>Zipper</code></a>, <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html"><code>ZipperMoving</code></a>, <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperIteration.html"><code>ZipperIteration</code></a>, etc.) by dispatching each method call to the appropriate variant. Note that <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperForking.html"><code>ZipperForking</code></a> is intentionally not implemented, as the mapping between child zipper types and output types is not always straightforward and should be implemented manually when needed.</p>
 <pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span><span class="boring">extern crate pathmap;
@@ -945,7 +954,7 @@ poly_z.descend_to(b"foo");
 assert_eq!(poly_z.val(), Some(&amp;"value1"));
 <span class="boring">}</span></code></pre></pre>
 <h3 id="productzipper"><a class="header" href="#productzipper">ProductZipper</a></h3>
-<p>[<code>ProductZipper</code>] creates a Cartesian product trie by extending each path in the primary trie with the root of the next secondary trie, recursively for all secondary zippers.</p>
+<p><a href="https://docs.rs/pathmap/latest/pathmap/zipper/struct.ProductZipper.html"><code>ProductZipper</code></a> creates a Cartesian product trie by extending each path in the primary trie with the root of the next secondary trie, recursively for all secondary zippers.</p>
 <pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span><span class="boring">extern crate pathmap;
@@ -1014,8 +1023,8 @@ GOAT: sample to use a populated sub-trie to query another trie containing values
 GOAT substring is done by truncating prefixes
 GOAT symspell for any fuzzy match</p>
 <div style="break-before: page; page-break-before: always;"></div><h1 id="discussion-on-map-root-values-get_value-set_value-and-zippers"><a class="header" href="#discussion-on-map-root-values-get_value-set_value-and-zippers">Discussion on Map Root Values, get_value, set_value, and Zippers</a></h1>
-<p>Quite a lot of complexity (and a not-insignificant cost) comes from the outgrowth of the [<code>set_value</code>] / [<code>get_value</code>] API on [<code>PathMap</code>] and the zipper types.  This is because it is possible to call them with a zero-length path or with the zipper focus positioned at the root.</p>
-<p>Conceptually the PathMap abstracts a <code>[CoFree; 256]</code> at each byte in the map.  Which means there is no conceptual location for a root value.  In the implementation it means each PathMap structure also needs to hold and <code>Option&lt;V&gt;</code> in addition to a root node, and each [<code>Zipper</code>] type needs to have a pointer to the root value in addition to the root node.</p>
+<p>Quite a lot of complexity (and a not-insignificant cost) comes from the outgrowth of the <a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html#method.set_value"><code>set_value</code></a> / <a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html#method.get_value"><code>get_value</code></a> API on <a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html"><code>PathMap</code></a> and the zipper types.  This is because it is possible to call them with a zero-length path or with the zipper focus positioned at the root.</p>
+<p>Conceptually the PathMap abstracts a <code>[CoFree; 256]</code> at each byte in the map.  Which means there is no conceptual location for a root value.  In the implementation it means each PathMap structure also needs to hold and <code>Option&lt;V&gt;</code> in addition to a root node, and each <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.Zipper.html"><code>Zipper</code></a> type needs to have a pointer to the root value in addition to the root node.</p>
 <p>This means <code>PathMap</code> structures are bigger in memory and zippers are more expenseive to create, not to mention all the special case code paths dealing with root values.</p>
 <p>Older versions of the code had the concept of rooted and un-rooted zippers, but this was a perennial foot gun and only partially addressed the problem.  It became unworkable with the introduction of the ZipperHead API, and was ultimately removed.</p>
 <h2 id="alternative-redoing-the-public-api-to-rework-value-access"><a class="header" href="#alternative-redoing-the-public-api-to-rework-value-access">Alternative: Redoing the public API to rework value access</a></h2>
@@ -1024,11 +1033,11 @@ GOAT symspell for any fuzzy match</p>
 <p>Beginning with the API, firstly we would need to change the <code>get_value</code> / <code>set_value</code> zipper methods to require a path (or at least a byte), as opposed to simply operating on the focus.  A zero-length path would need to be disallowed and become a usage error leading to an immediate panic.</p>
 <p>But we still need to be able to access a value at every location in the trie (save the absolute map root).  So we would do this by positioning the zipper's focus one level above the location the user needs to access.</p>
 <p>But what how does the user access a value at the root of a zipper (not the map root, but a zipper rooted from a path within the map)?  The zipper would need to be lifted up one byte, but the same problem exists at that level too.</p>
-<p>This becomes tricky when the the [<code>ZipperHead</code>] assigns exclusive paths to zippers.  The only way this can work is if multiple zippers are allowed to be positioned at the same focus path, but able to access exclusive (disjoint) sub-paths below that focus.</p>
+<p>This becomes tricky when the the <a href="https://docs.rs/pathmap/latest/pathmap/zipper/struct.ZipperHead.html"><code>ZipperHead</code></a> assigns exclusive paths to zippers.  The only way this can work is if multiple zippers are allowed to be positioned at the same focus path, but able to access exclusive (disjoint) sub-paths below that focus.</p>
 <p>A simplification of that idea is that a given zipper is allowed to access one and only one specific byte below its root position.  This solves the problem, but leads to questions around the correct behavior of the <code>child_mask</code> API, and what should happen if the client attemps to modify an invalid path relative to the zipper's root.</p>
 <p>This still may be preferable to the currently-implemented design however, as it's a more faithful abstraction of the underlying structure and leads to a tighter fast-path</p>
 <h2 id="alternative-2-redo-the-abstract-node-interface-to-change-cofree-assumption"><a class="header" href="#alternative-2-redo-the-abstract-node-interface-to-change-cofree-assumption">Alternative 2: Redo the abstract node interface to change CoFree assumption</a></h2>
-<p>The node contract expressed throught the [<code>TrieNode</code>] trait dictates that a node never holds a value at its root.  Instead the current trait dictates that an associated value is owned by the parent.  However this mismatch is in tension with the external API.</p>
+<p>The node contract expressed throught the <code>TrieNode</code> trait dictates that a node never holds a value at its root.  Instead the current trait dictates that an associated value is owned by the parent.  However this mismatch is in tension with the external API.</p>
 <p>I think my preferred fix would be to change the trait methods to reflect the implications of values associated with node roots.</p>
 <p>For example, a ByteNode currently is defined (conceptually) as:</p>
 <pre><code class="language-rust  ignore">    pub struct ByteNode&lt;V&gt; {

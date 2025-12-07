@@ -176,41 +176,41 @@
                 <div id="content" class="content">
                     <main>
                         <h1 id="the-base-zipper-trait"><a class="header" href="#the-base-zipper-trait">The Base Zipper Trait</a></h1>
-<p>The [<code>Zipper</code>] trait forms the foundation of all zipper types in PathMap. It provides the minimal interface needed to inspect the structure of the trie at the zipper's focus.  It is implemented on all zipper types.</p>
+<p>The <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.Zipper.html"><code>Zipper</code></a> trait forms the foundation of all zipper types in PathMap. It provides the minimal interface needed to inspect the structure of the trie at the zipper's focus.  It is implemented on all zipper types.</p>
 <p>The base trait defines three essential types of operations which are fundamental to all pathmap tries:</p>
 <h2 id="path-existence"><a class="header" href="#path-existence">Path Existence</a></h2>
 <ul>
-<li>[<code>path_exists</code>] returns whether the zipper's focus is positioned on a valid path within the trie. This is fundamental since zippers can be positioned on non-existent paths - locations that could potentially hold data but currently don't.</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.Zipper.html#tymethod.path_exists"><code>path_exists</code></a> returns whether the zipper's focus is positioned on a valid path within the trie. This is fundamental since zippers can be positioned on non-existent paths - locations that could potentially hold data but currently don't.</li>
 </ul>
 <h2 id="value-presence"><a class="header" href="#value-presence">Value Presence</a></h2>
 <ul>
-<li>[<code>is_val</code>] indicates whether there is a value stored at the current focus position. Note that a path can exist in the trie structure without necessarily having a value, and the trie may continue deeper from this point regardless of whether a value is present or not.</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.Zipper.html#tymethod.is_val"><code>is_val</code></a> indicates whether there is a value stored at the current focus position. Note that a path can exist in the trie structure without necessarily having a value, and the trie may continue deeper from this point regardless of whether a value is present or not.</li>
 </ul>
 <h2 id="child-branches"><a class="header" href="#child-branches">Child Branches</a></h2>
 <p>Two methods provide information about the trie structure below the current focus:</p>
 <ul>
-<li>[<code>child_count</code>] returns the number of child branches extending from the current node.</li>
-<li>[<code>child_mask</code>] returns a 256-bit mask indicating exactly which byte values have corresponding child branches.</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.Zipper.html#tymethod.child_count"><code>child_count</code></a> returns the number of child branches extending from the current node.</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.Zipper.html#tymethod.child_mask"><code>child_mask</code></a> returns a 256-bit mask indicating exactly which byte values have corresponding child branches.</li>
 </ul>
 <h2 id="zipperconcrete"><a class="header" href="#zipperconcrete">ZipperConcrete</a></h2>
-<p>The [<code>ZipperConcrete</code>] trait is implemented on zippers that traverse in-memory trie structures, as opposed to virtual tries or abstract projections.  It primarily provides the method to inspect structural sharing.</p>
+<p>The <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperConcrete.html"><code>ZipperConcrete</code></a> trait is implemented on zippers that traverse in-memory trie structures, as opposed to virtual tries or abstract projections.  It primarily provides the method to inspect structural sharing.</p>
 <ul>
-<li>[<code>is_shared</code>] returns whether the zipper's focus is at a location that may be accessed via multiple distinct paths (including from other maps). This information is useful for optimization but should never be relied upon for correctness, as sharing behavior can change due to internal operations like thread isolation or representation changes.</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperConcrete.html#tymethod.is_shared"><code>is_shared</code></a> returns whether the zipper's focus is at a location that may be accessed via multiple distinct paths (including from other maps). This information is useful for optimization but should never be relied upon for correctness, as sharing behavior can change due to internal operations like thread isolation or representation changes.</li>
 </ul>
 <h2 id="zippersubtries"><a class="header" href="#zippersubtries">ZipperSubtries</a></h2>
-<p>The [<code>ZipperSubtries</code>] trait provides methods for zippers that can access concrete subtries within [<code>PathMap</code>]s.  This trait is required to use a zipper as a source for <a href="ZipperWriting::graft"><code>graft</code></a> or to provide arguments to the <a href="./1.02.07_zipper_algebra.html">zipper algebraic operations</a></p>
+<p>The <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperSubtries.html"><code>ZipperSubtries</code></a> trait provides methods for zippers that can access concrete subtries within <a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html"><code>PathMap</code></a>s.  This trait is required to use a zipper as a source for <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.graft"><code>graft</code></a> or to provide arguments to the <a href="./1.02.07_zipper_algebra.html">zipper algebraic operations</a></p>
 <ul>
-<li>[<code>make_map</code>] creates a new [<code>PathMap</code>] containing everything below the zipper's focus. This allows extraction of the subtrie as an independent data structures.</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperSubtries.html#tymethod.make_map"><code>make_map</code></a> creates a new <a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html"><code>PathMap</code></a> containing everything below the zipper's focus. This allows extraction of the subtrie as an independent data structures.</li>
 </ul>
 <h2 id="zipperreadonlysubtries"><a class="header" href="#zipperreadonlysubtries">ZipperReadOnlySubtries</a></h2>
-<p>The [<code>ZipperReadOnlySubtries</code>] trait extends [<code>ZipperSubtries</code>] for read-only zippers, providing a mechanism to create [<code>TrieRef</code>] objects.</p>
+<p>The <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperReadOnlySubtries.html"><code>ZipperReadOnlySubtries</code></a> trait extends <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperSubtries.html"><code>ZipperSubtries</code></a> for read-only zippers, providing a mechanism to create <a href="https://docs.rs/pathmap/latest/pathmap/zipper/enum.TrieRef.html"><code>TrieRef</code></a> objects.</p>
 <ul>
-<li>[<code>trie_ref_at_path</code>] returns a [<code>TrieRef</code>] for a specified path relative to the current focus</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperReadOnlySubtries.html#tymethod.trie_ref_at_path"><code>trie_ref_at_path</code></a> returns a <a href="https://docs.rs/pathmap/latest/pathmap/zipper/enum.TrieRef.html"><code>TrieRef</code></a> for a specified path relative to the current focus</li>
 </ul>
 <h2 id="zipperforking"><a class="header" href="#zipperforking">ZipperForking</a></h2>
-<p>The [<code>ZipperForking</code>] trait enables creating temporary zippers from existing zippers.</p>
+<p>The <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperForking.html"><code>ZipperForking</code></a> trait enables creating temporary zippers from existing zippers.</p>
 <ul>
-<li>[<code>fork_read_zipper</code>] creates a new read-only zipper with its root at the current focus. The returned zipper implements [<code>ZipperAbsolutePath</code>] + [<code>ZipperIteration</code>] + [<code>ZipperValues</code>].  This is useful for constructing child zippers with different roots, creating read zippers from other zipper types, or creating zippers to pass to functions that take ownership. However, cloning the parent zipper is often preferable when you need to maintain the original zipper.</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperForking.html#tymethod.fork_read_zipper"><code>fork_read_zipper</code></a> creates a new read-only zipper with its root at the current focus. The returned zipper implements <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperAbsolutePath.html"><code>ZipperAbsolutePath</code></a> + <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperIteration.html"><code>ZipperIteration</code></a> + <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperValues.html"><code>ZipperValues</code></a>.  This is useful for constructing child zippers with different roots, creating read zippers from other zipper types, or creating zippers to pass to functions that take ownership. However, cloning the parent zipper is often preferable when you need to maintain the original zipper.</li>
 </ul>
 
                     </main>

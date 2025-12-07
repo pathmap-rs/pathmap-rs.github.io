@@ -176,12 +176,12 @@
                 <div id="content" class="content">
                     <main>
                         <h1 id="pathmap-structure"><a class="header" href="#pathmap-structure">PathMap Structure</a></h1>
-<p>The intro chapter described [<code>PathMap</code>] as a collection of values, but crucially it is actually a tree of paths.  In other words, paths can exist by themselves in the absence of values.</p>
+<p>The intro chapter described <a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html"><code>PathMap</code></a> as a collection of values, but crucially it is actually a tree of paths.  In other words, paths can exist by themselves in the absence of values.</p>
 <p>A structure of paths is required to host values, but values are entirely optional.  A path that terminates without any value or downstream children is still a valid path, and is known as a "dangling" path.</p>
 <h2 id="creating-and-removing-paths"><a class="header" href="#creating-and-removing-paths">Creating and Removing Paths</a></h2>
 <p>PathMap provides several methods to manage path structure independently of values.</p>
 <h3 id="creating-paths"><a class="header" href="#creating-paths">Creating Paths</a></h3>
-<p>[<code>create_path</code>] creates a dangling path (without a value) in the trie. This is useful when you need to establish path structure before adding values, or when you want to mark certain paths as existing without storing data at those locations.</p>
+<p><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.create_path"><code>create_path</code></a> creates a dangling path (without a value) in the trie. This is useful when you need to establish path structure before adding values, or when you want to mark certain paths as existing without storing data at those locations.</p>
 <pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span><span class="boring">extern crate pathmap;
@@ -196,7 +196,7 @@ assert!(map.path_exists_at(b"path/to/data"));
 assert_eq!(map.get_val_at(b"path/to/data"), None); // No value stored
 <span class="boring">}</span></code></pre></pre>
 <h3 id="checking-path-existence"><a class="header" href="#checking-path-existence">Checking Path Existence</a></h3>
-<p>[<code>path_exists_at</code>] checks whether a specific path exists in the trie, regardless of whether it has an associated value.</p>
+<p><a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html#method.path_exists_at"><code>path_exists_at</code></a> checks whether a specific path exists in the trie, regardless of whether it has an associated value.</p>
 <pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span><span class="boring">extern crate pathmap;
@@ -210,7 +210,7 @@ assert!(map.path_exists_at(b"existing"));      // Parent path also exists
 assert!(!map.path_exists_at(b"nonexistent"));
 <span class="boring">}</span></code></pre></pre>
 <h3 id="removing-path-structure"><a class="header" href="#removing-path-structure">Removing Path Structure</a></h3>
-<p>[<code>remove_branches_at</code>] removes all child paths below the specified path. The <code>prune</code> parameter controls whether the path itself should be removed if it becomes dangling.</p>
+<p><a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html#method.remove_branches_at"><code>remove_branches_at</code></a> removes all child paths below the specified path. The <code>prune</code> parameter controls whether the path itself should be removed if it becomes dangling.</p>
 <pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span><span class="boring">extern crate pathmap;
@@ -225,7 +225,7 @@ map.remove_branches_at(b"base", false);
 assert!(map.path_exists_at(b"base"));
 assert!(!map.path_exists_at(b"base/branch1"));
 <span class="boring">}</span></code></pre></pre>
-<p>[<code>prune_path</code>] removes dangling path segments, working upward from the specified path until it reaches a path with a value or multiple children. This is useful for cleaning up empty path structure.</p>
+<p><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.prune_path"><code>prune_path</code></a> removes dangling path segments, working upward from the specified path until it reaches a path with a value or multiple children. This is useful for cleaning up empty path structure.</p>
 <pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span><span class="boring">extern crate pathmap;

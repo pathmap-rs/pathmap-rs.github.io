@@ -178,20 +178,20 @@
                         <h1 id="iteration-using-a-zipper"><a class="header" href="#iteration-using-a-zipper">Iteration using a Zipper</a></h1>
 <p>Zippers can facilitate several different iteration strategies to systematically explore a trie.</p>
 <h2 id="zipperiteration"><a class="header" href="#zipperiteration">ZipperIteration</a></h2>
-<p>The [<code>ZipperIteration</code>] trait extends [<code>ZipperMoving</code>] to provides methods for traversal of the trie structure.</p>
+<p>The <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperIteration.html"><code>ZipperIteration</code></a> trait extends <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html"><code>ZipperMoving</code></a> to provides methods for traversal of the trie structure.</p>
 <h3 id="path-byte-based-iteration"><a class="header" href="#path-byte-based-iteration">Path-Byte Based Iteration</a></h3>
 <ul>
-<li>[<code>to_next_step</code>] moves the zipper to the next existing position in the trie structure, regardless of whether it contains a value. Calling this method repeatedly will cycle through through all existing positions in the trie, visiting each position once before visiting any position twice.  If the focus is not at a leaf, this method descends.  If it is at a leaf, it ascends repeatedly until finding a sibling, then moves to that sibling.</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperIteration.html#tymethod.to_next_step"><code>to_next_step</code></a> moves the zipper to the next existing position in the trie structure, regardless of whether it contains a value. Calling this method repeatedly will cycle through through all existing positions in the trie, visiting each position once before visiting any position twice.  If the focus is not at a leaf, this method descends.  If it is at a leaf, it ascends repeatedly until finding a sibling, then moves to that sibling.</li>
 </ul>
 <h3 id="value-based-iteration"><a class="header" href="#value-based-iteration">Value Based Iteration</a></h3>
 <ul>
-<li>[<code>to_next_val</code>] advances the zipper to the next position containing a value, using depth-first traversal.  Calling this method repeatedly will visit each position containing a value once, before visiting any position twice.</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperIteration.html#tymethod.to_next_val"><code>to_next_val</code></a> advances the zipper to the next position containing a value, using depth-first traversal.  Calling this method repeatedly will visit each position containing a value once, before visiting any position twice.</li>
 </ul>
 <h3 id="k-path-iteration"><a class="header" href="#k-path-iteration">K-Path Iteration</a></h3>
 <p>The <code>k_path</code> methods allow iterating over children at depth <code>k</code> relative to the focus (or starting focus).  This enables efficiently visiting all paths at a specific distances from a common root, which is useful for certain algorithmic patterns.  For example, if your trie contains a number of 4-byte data types (e.g. record IDs, etc.), you can visit the subtrie below each one using a <code>k_path</code> iteration.</p>
 <ul>
-<li>[<code>descend_first_k_path</code>] descends <code>k</code> bytes from the current focus, following the first child at each branch until reaching the target depth.</li>
-<li>[<code>to_next_k_path</code>] moves to the next position at the same depth level, useful for systematically exploring all paths of a given length.</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperIteration.html#tymethod.descend_first_k_path"><code>descend_first_k_path</code></a> descends <code>k</code> bytes from the current focus, following the first child at each branch until reaching the target depth.</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperIteration.html#tymethod.to_next_k_path"><code>to_next_k_path</code></a> moves to the next position at the same depth level, useful for systematically exploring all paths of a given length.</li>
 </ul>
 <h4 id="example-iterating-fixed-length-records"><a class="header" href="#example-iterating-fixed-length-records">Example: Iterating Fixed-Length Records</a></h4>
 <pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
@@ -229,14 +229,14 @@ if zipper.descend_first_k_path(4) {
 // Note: "ab:" is skipped (too short), longer paths also skipped
 <span class="boring">}</span></code></pre></pre>
 <h2 id="zipperreadonlyiteration"><a class="header" href="#zipperreadonlyiteration">ZipperReadOnlyIteration</a></h2>
-<p>The [<code>ZipperReadOnlyIteration</code>] trait combines [<code>ZipperReadOnlyValues</code>] with [<code>ZipperIteration</code>] to provide iteration over values, exposing the same pattern as the <code>std</code> Rust <a href="https://doc.rust-lang.org/std/iter/trait.Iterator.html"><code>Iterator</code></a> trait.</p>
+<p>The <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperReadOnlyIteration.html"><code>ZipperReadOnlyIteration</code></a> trait combines <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperReadOnlyValues.html"><code>ZipperReadOnlyValues</code></a> with <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperIteration.html"><code>ZipperIteration</code></a> to provide iteration over values, exposing the same pattern as the <code>std</code> Rust <a href="https://doc.rust-lang.org/std/iter/trait.Iterator.html"><code>Iterator</code></a> trait.</p>
 <ul>
-<li>[<code>to_next_get_val</code>] combines the functionality of [<code>to_next_val</code>] with [<code>get_val</code>], returning <code>Some(&amp;'a V)</code> if positioned at a value, or <code>None</code> if iteration is complete.</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperReadOnlyIteration.html#tymethod.to_next_get_val"><code>to_next_get_val</code></a> combines the functionality of <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperIteration.html#tymethod.to_next_val"><code>to_next_val</code></a> with <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperValues.html#tymethod.val"><code>val</code></a>, returning <code>Some(&amp;'a V)</code> if positioned at a value, or <code>None</code> if iteration is complete.</li>
 </ul>
 <h2 id="zipperreadonlyconditionaliteration"><a class="header" href="#zipperreadonlyconditionaliteration">ZipperReadOnlyConditionalIteration</a></h2>
-<p>The [<code>ZipperReadOnlyConditionalIteration</code>] provides the same functionality as <code>ZipperReadOnlyIteration</code> but for zipper types that require a <code>witness</code> type.  See [<code>ZipperReadOnlyConditionalValues</code>] for more discussion on the use of <code>witness</code> types.</p>
+<p>The <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.%60ZipperReadOnlyConditionalIteration%60.html"><code>ZipperReadOnlyConditionalIteration</code></a> provides the same functionality as <code>ZipperReadOnlyIteration</code> but for zipper types that require a <code>witness</code> type.  See <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperReadOnlyConditionalValues.html"><code>ZipperReadOnlyConditionalValues</code></a> for more discussion on the use of <code>witness</code> types.</p>
 <ul>
-<li>[<code>to_next_get_val_with_witness</code>] behaves like [<code>ZipperReadOnlyIteration::to_next_get_val</code>], but requires a <code>witness</code> to guarantee the lifetime of the returned references.</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperReadOnlyConditionalIteration.html#tymethod.to_next_get_val_with_witness"><code>to_next_get_val_with_witness</code></a> behaves like <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperReadOnlyIteration.html#tymethod.to_next_get_val"><code>ZipperReadOnlyIteration::to_next_get_val</code></a>, but requires a <code>witness</code> to guarantee the lifetime of the returned references.</li>
 </ul>
 
                     </main>

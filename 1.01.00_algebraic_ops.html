@@ -176,12 +176,12 @@
                 <div id="content" class="content">
                     <main>
                         <h1 id="algebraic-operations-on-whole-maps"><a class="header" href="#algebraic-operations-on-whole-maps">Algebraic Operations on Whole Maps</a></h1>
-<p>[PathMap] supports efficient operations to modify maps or construct new maps, using existing maps as operands.  From these primitive operations, it is possible to construct and evaluate complex queries over data represented in a <code>PathMap</code>.  For a real-world example, see the [Aunt Knowledge Graph]((GOAT, fix this link)) example section.</p>
+<p>on Whole Maps <a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html"><code>PathMap</code></a> supports efficient operations to modify maps or construct new maps, using existing maps as operands.  From these primitive operations, it is possible to construct and evaluate complex queries over data represented in a <code>PathMap</code>.  For a real-world example, see the [Aunt Knowledge Graph]((GOAT, fix this link)) example section.</p>
 <p>These operations, along with the rules and theorems that apply to them, are referred to as the "path algebra".</p>
 <!-- GOAT, we're backing off the "space" terminology
 A data structure that support (at least some of) the path algebra is referred to as a "space". -->
 <h2 id="join-union"><a class="header" href="#join-union">Join (Union)</a></h2>
-<p><code>join</code> creates the union of multiple tries, so a path present in <em>any</em> operand will be present in the result.</p>
+<p><a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html#method.join"><code>join</code></a> creates the union of multiple tries, so a path present in <em>any</em> operand will be present in the result.</p>
 <h4 id="example"><a class="header" href="#example">Example</a></h4>
 <p>operand_0:</p>
 <pre><code class="language-txt">books:don_quixote
@@ -202,7 +202,7 @@ movies:star_wars
 music:take_the_a_train
 </code></pre>
 <h2 id="meet-intersection"><a class="header" href="#meet-intersection">Meet (Intersection)</a></h2>
-<p><code>meet</code> intersects multiple tries, so a path present in <em>all</em> operands will be present in the result</p>
+<p><a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html#method.meet"><code>meet</code></a> intersects multiple tries, so a path present in <em>all</em> operands will be present in the result</p>
 <h4 id="example-1"><a class="header" href="#example-1">Example</a></h4>
 <p>operand_0:</p>
 <pre><code class="language-txt">books:great_gatsby,the
@@ -221,7 +221,7 @@ movies:star_wars
 movies:casablanca
 </code></pre>
 <h2 id="subtract"><a class="header" href="#subtract">Subtract</a></h2>
-<p><code>subtract</code> removes all paths in one trie from another, so a path present in the <code>lvalue</code> trie that is not present in the <code>rvalue</code> trie will be present in the result.  Conceptually, <code>subtract</code> acts like a <code>meet</code> between the <code>lvalue</code> and the inverse of the <code>rvalue</code> - although currently there is no inverse operation for <code>PathMap</code>.</p>
+<p><a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html#method.subtract"><code>subtract</code></a> removes all paths in one trie from another, so a path present in the <code>lvalue</code> trie that is not present in the <code>rvalue</code> trie will be present in the result.  Conceptually, <code>subtract</code> acts like a <code>meet</code> between the <code>lvalue</code> and the inverse of the <code>rvalue</code> - although currently there is no inverse operation for <a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html"><code>PathMap</code></a>.</p>
 <h4 id="example-2"><a class="header" href="#example-2">Example</a></h4>
 <p>lvalue:</p>
 <pre><code class="language-txt">books:don_quixote
@@ -242,7 +242,7 @@ movies:casablanca
 music:take_the_a_train
 </code></pre>
 <h2 id="restrict"><a class="header" href="#restrict">Restrict</a></h2>
-<p><code>restrict</code> removes paths from one trie that do not have a corresponding prefix in another trie.  You can conceptualize <code>restrict</code> as a generalization of <code>meet</code>, where every path in the <code>rvalue</code> ends in a "wildcard".</p>
+<p><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.restrict"><code>restrict</code></a> removes paths from one trie that do not have a corresponding prefix in another trie.  You can conceptualize <code>restrict</code> as a generalization of <a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html#method.meet"><code>meet</code></a>, where every path in the <code>rvalue</code> ends in a "wildcard".</p>
 <h4 id="example-3"><a class="header" href="#example-3">Example</a></h4>
 <p>lvalue:</p>
 <pre><code class="language-txt">books:fiction:don_quixote
@@ -264,7 +264,7 @@ books:fiction:moby_dick
 movies:sci-fi:star_wars
 </code></pre>
 <h2 id="join-k-path-aka-drop-head"><a class="header" href="#join-k-path-aka-drop-head">Join K Path, aka Drop Head</a></h2>
-<p><code>join_k_path</code> collapses <code>n</code> bytes from all paths, joining together the sub-tries as it proceeds.</p>
+<p><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.join_k_path_into"><code>join_k_path_into</code></a> collapses <code>n</code> bytes from all paths, joining together the sub-tries as it proceeds.</p>
 <h4 id="example-4"><a class="header" href="#example-4">Example</a></h4>
 <p>lvalue:</p>
 <pre><code class="language-txt">books:don_quixote

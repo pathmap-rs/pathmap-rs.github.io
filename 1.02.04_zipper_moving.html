@@ -176,43 +176,43 @@
                 <div id="content" class="content">
                     <main>
                         <h1 id="zippermoving"><a class="header" href="#zippermoving">ZipperMoving</a></h1>
-<p>Some zippers allow the focus to be moved, which is done using the methods in the [<code>ZipperMoving</code>] trait. It is almost always faster to move a zipper's focus than to create a new zipper. Moving to a longer path is called <code>descending</code> while moving to a shorter path is called <code>ascending</code>.</p>
+<p>Some zippers allow the focus to be moved, which is done using the methods in the <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html"><code>ZipperMoving</code></a> trait. It is almost always faster to move a zipper's focus than to create a new zipper. Moving to a longer path is called <code>descending</code> while moving to a shorter path is called <code>ascending</code>.</p>
 <p>The <code>ZipperMoving</code> trait provides methods to navigate through the trie. It provides both fine-grained single-step movement and higher-level jumping methods.</p>
 <p>Descending is not limited in any way, and moving the focus to non-existent paths is one of the ways new paths are created by zippers with writing capability.  When ascending, the zipper's focus cannot be moved above the zipper's <strong>root</strong>. The root is the highest possible position for the zipper's focus.</p>
 <h2 id="reset-and-the-root-position"><a class="header" href="#reset-and-the-root-position">Reset and the Root Position</a></h2>
 <ul>
-<li>[<code>reset</code>] moves the focus back to the zipper's root.</li>
-<li>[<code>at_root</code>] checks if the zipper is at its root position.</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html#tymethod.reset"><code>reset</code></a> moves the focus back to the zipper's root.</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html#tymethod.at_root"><code>at_root</code></a> checks if the zipper is at its root position.</li>
 </ul>
 <h2 id="absolute-positioning"><a class="header" href="#absolute-positioning">Absolute Positioning</a></h2>
 <ul>
-<li>[<code>move_to_path</code>] moves the zipper's focus directly to a specific path relative to the zipper's root.</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html#tymethod.move_to_path"><code>move_to_path</code></a> moves the zipper's focus directly to a specific path relative to the zipper's root.</li>
 </ul>
 <h2 id="stepping-vs-jumping"><a class="header" href="#stepping-vs-jumping">Stepping vs. Jumping</a></h2>
 <p>Zippers may be descended and ascended either by stepping an absolute number of elements, or by jumping to features such as branches, values, or the end of the path. In general, moving by jumping will be faster than stepping.</p>
 <h3 id="stepping-methods"><a class="header" href="#stepping-methods">Stepping Methods</a></h3>
 <p>These methods move the zipper by specific byte distances</p>
 <ul>
-<li>[<code>descend_to_byte</code>] descends down one level to the specified child byte</li>
-<li>[<code>descend_indexed_byte</code>] descends one byte to the nth child branch (by index in the child mask)</li>
-<li>[<code>descend_first_byte</code>] moves down to the first child branch</li>
-<li>[<code>ascend</code>] moves up a specified number of bytes toward the root</li>
-<li>[<code>ascend_byte</code>] moves up exactly one byte (equivalent to <code>ascend(1)</code>)</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html#tymethod.descend_to_byte"><code>descend_to_byte</code></a> descends down one level to the specified child byte</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html#tymethod.descend_indexed_byte"><code>descend_indexed_byte</code></a> descends one byte to the nth child branch (by index in the child mask)</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html#tymethod.descend_first_byte"><code>descend_first_byte</code></a> moves down to the first child branch</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html#tymethod.ascend"><code>ascend</code></a> moves up a specified number of bytes toward the root</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html#tymethod.ascend_byte"><code>ascend_byte</code></a> moves up exactly one byte (equivalent to <code>ascend(1)</code>)</li>
 </ul>
 <h3 id="jumping-methods"><a class="header" href="#jumping-methods">Jumping Methods</a></h3>
 <p>These methods move the zipper to positions based on trie features:</p>
 <ul>
-<li>[<code>descend_to</code>] moves to a path relative to the current focus position</li>
-<li>[<code>descend_to_existing</code>] follows a path, stopping if a non-existent path byte is encountered</li>
-<li>[<code>descend_to_val</code>] similar to <code>descend_to_existing</code> but also stops if a value is encountered</li>
-<li>[<code>descend_until</code>] descends until a position with multiple children or a value is encountered</li>
-<li>[<code>ascend_until</code>] ascends until reaching a position with multiple children, a value, or the root</li>
-<li>[<code>ascend_until_branch</code>] ascends until reaching a position with multiple children, skipping values</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html#tymethod.descend_to"><code>descend_to</code></a> moves to a path relative to the current focus position</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html#tymethod.descend_to_existing"><code>descend_to_existing</code></a> follows a path, stopping if a non-existent path byte is encountered</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html#tymethod.descend_to_val"><code>descend_to_val</code></a> similar to <code>descend_to_existing</code> but also stops if a value is encountered</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html#tymethod.descend_until"><code>descend_until</code></a> descends until a position with multiple children or a value is encountered</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html#tymethod.ascend_until"><code>ascend_until</code></a> ascends until reaching a position with multiple children, a value, or the root</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html#tymethod.ascend_until_branch"><code>ascend_until_branch</code></a> ascends until reaching a position with multiple children, skipping values</li>
 </ul>
 <h2 id="sibling-navigation"><a class="header" href="#sibling-navigation">Sibling Navigation</a></h2>
 <ul>
-<li>[<code>to_next_sibling_byte</code>] moves to the next sibling at the current level</li>
-<li>[<code>to_prev_sibling_byte</code>] moves to the previous sibling at the current level</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html#tymethod.to_next_sibling_byte"><code>to_next_sibling_byte</code></a> moves to the next sibling at the current level</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html#tymethod.to_prev_sibling_byte"><code>to_prev_sibling_byte</code></a> moves to the previous sibling at the current level</li>
 </ul>
 
                     </main>

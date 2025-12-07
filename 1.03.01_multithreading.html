@@ -176,7 +176,7 @@
                 <div id="content" class="content">
                     <main>
                         <h1 id="multi-threading-patterns"><a class="header" href="#multi-threading-patterns">Multi-threading Patterns</a></h1>
-<p>Many zipper types implement [<code>Send</code>] and/or [<code>Sync</code>] meaning it is legal to send zippers across channels to distribute work to multiple threads, working in the same underlying trie.  The zipper exclusivity rules uphold the guarantees that prevent data races.</p>
+<p>Many zipper types implement <a href="https://doc.rust-lang.org/std/marker/trait.Send.html"><code>Send</code></a> and/or <a href="https://doc.rust-lang.org/std/marker/trait.Sync.html"><code>Sync</code></a> meaning it is legal to send zippers across channels to distribute work to multiple threads, working in the same underlying trie.  The zipper exclusivity rules uphold the guarantees that prevent data races.</p>
 <p>NOTE: Rust's default allocator tends to become the bottleneck when creating and editing lots of trie paths in parallel.  Experimentally we have found that <code>jemalloc</code> alleviates this issue, and the <code>jemalloc</code> crate feature can be enabled to switch the default allocator for the process.</p>
 <h2 id="parallel-example"><a class="header" href="#parallel-example">Parallel Example</a></h2>
 <p>The code below will spawn parallel threads, and make a deep copy of every item in the <code>"in</code> subtrie into the <code>"out"</code> subtrie.  This just illustrates one possible approach to distributing a workload across multiple threads and many other patterns are possible.</p>

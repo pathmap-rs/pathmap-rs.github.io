@@ -177,14 +177,14 @@
                     <main>
                         <h1 id="a-zipper-is-a-cursor-in-a-trie"><a class="header" href="#a-zipper-is-a-cursor-in-a-trie">A Zipper is a Cursor in a Trie</a></h1>
 <p>Zippers are persistent pointers that refer to a location within a trie, called the zipper's <code>focus</code>.  When an operation is applied through a zipper, it accesses and /or acts on the focus.  The advantage of zippers is that they don't require re-traversal of the in-memory data structure for each operation.</p>
-<p>A zipper is most often used to point to a location within a [PathMap], however a zipper may also operate within other kinds of tries.  One example is the [ACT] on-disk file format, which allows a trie to be explored without requiring the entire data structure to be loaded into memory.  Another example is a virtualized trie, such as an infinite trie that is defined parametrically.</p>
+<p>A zipper is most often used to point to a location within a <a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html"><code>PathMap</code></a>, however a zipper may also operate within other kinds of tries.  One example is the [ACT] on-disk file format, which allows a trie to be explored without requiring the entire data structure to be loaded into memory.  Another example is a virtualized trie, such as an infinite trie that is defined parametrically.</p>
 <h2 id="zipper-traits"><a class="header" href="#zipper-traits">Zipper Traits</a></h2>
 <p>Zipper capabilities are defined across a number of traits.  There are many different zipper objects depending on the function of the zipper and the underlying data structure it accesses.  Therefore it makes sense to treat zippers as generic types with the feature-specific trait bounds you require.</p>
 <div class="table-wrapper"><table><thead><tr><th>Trait</th><th>Purpose / Description</th></tr></thead><tbody>
 <tr><td><a href="./1.02.01_zipper_trait.html"><code>Zipper</code></a></td><td>Inspect the trie structure</td></tr>
 <tr><td><a href="./1.02.01_zipper_trait.html#zipperconcrete"><code>ZipperConcrete</code></a></td><td>Inspect structural sharing</td></tr>
 <tr><td><a href="./1.02.01_zipper_trait.html#zippersubtries"><code>ZipperSubtries</code></a></td><td>Make a map from a subtrie, or provide an operand to algebraic ops</td></tr>
-<tr><td><a href="./1.02.01_zipper_trait.html#zipperreadonlysubtries"><code>ZipperReadOnlySubtries</code></a></td><td>Create [<code>TrieRef</code>] objects</td></tr>
+<tr><td><a href="./1.02.01_zipper_trait.html#zipperreadonlysubtries"><code>ZipperReadOnlySubtries</code></a></td><td>Create <a href="https://docs.rs/pathmap/latest/pathmap/zipper/enum.TrieRef.html"><code>TrieRef</code></a> objects</td></tr>
 <tr><td><a href="./1.02.01_zipper_trait.html#zipperforking"><code>ZipperForking</code></a></td><td>Create temporary zippers</td></tr>
 <tr><td><a href="./1.02.02_zipper_values.html#zippervalues"><code>ZipperValues</code></a></td><td>Access values</td></tr>
 <tr><td><a href="./1.02.02_zipper_values.html#zipperreadonlyvalues"><code>ZipperReadOnlyValues</code></a></td><td>Access values with extended lifetime</td></tr>
@@ -199,15 +199,15 @@
 </tbody></table>
 </div>
 <h2 id="zipper-and-zipper-like-objects"><a class="header" href="#zipper-and-zipper-like-objects">Zipper and Zipper-like Objects</a></h2>
-<p>The <code>pathmap</code> crate provides a number of zipper and zipper-like objects with different capabilities and performance characteristics. It is also permissible to implement most (but not all) of the zipper traits on outside objects.  Therefore this is not a complete set of zippers, but includes the core types that work directly on [<code>PathMap</code>] tries.</p>
+<p>The <code>pathmap</code> crate provides a number of zipper and zipper-like objects with different capabilities and performance characteristics. It is also permissible to implement most (but not all) of the zipper traits on outside objects.  Therefore this is not a complete set of zippers, but includes the core types that work directly on <a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html"><code>PathMap</code></a> tries.</p>
 <div class="table-wrapper"><table><thead><tr><th>Object</th><th>Lifetime</th><th>Writing</th><th>Moving</th><th>Cost to Create</th><th>Primary Use Case</th></tr></thead><tbody>
-<tr><td>[<code>PathMap</code>]</td><td>'static</td><td>✓</td><td>✗</td><td>Med</td><td>Root data structure, stand-alone trie</td></tr>
-<tr><td>[<code>TrieRefBorrowed</code>]</td><td>Borrowed</td><td>✗</td><td>✗</td><td>Ultra Low</td><td>Quick focus access, no navigation</td></tr>
-<tr><td>[<code>TrieRefOwned</code>]</td><td>'static</td><td>✗</td><td>✗</td><td>Low</td><td>Focus access without lifetime, no navigation</td></tr>
-<tr><td>[<code>ReadZipper</code>]</td><td>Borrowed</td><td>✗</td><td>✓</td><td>Med</td><td>Reading, navigation and iteration</td></tr>
-<tr><td>[<code>ReadZipperOwned</code>]</td><td>'static</td><td>✗</td><td>✓</td><td>High</td><td>Reading, navigation and iteration, send across threads</td></tr>
-<tr><td>[<code>WriteZipper</code>]</td><td>Borrowed</td><td>✓</td><td>✓</td><td>Med</td><td>Trie modifications</td></tr>
-<tr><td>[<code>WriteZipperOwned</code>]</td><td>'static</td><td>✓</td><td>✓</td><td>High</td><td>Trie modifications, send across threads</td></tr>
+<tr><td><a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html"><code>PathMap</code></a></td><td>'static</td><td>✓</td><td>✗</td><td>Med</td><td>Root data structure, stand-alone trie</td></tr>
+<tr><td><a href="https://docs.rs/pathmap/latest/pathmap/zipper/struct.TrieRefBorrowed.html"><code>TrieRefBorrowed</code></a></td><td>Borrowed</td><td>✗</td><td>✗</td><td>Ultra Low</td><td>Quick focus access, no navigation</td></tr>
+<tr><td><a href="https://docs.rs/pathmap/latest/pathmap/zipper/struct.TrieRefOwned.html"><code>TrieRefOwned</code></a></td><td>'static</td><td>✗</td><td>✗</td><td>Low</td><td>Focus access without lifetime, no navigation</td></tr>
+<tr><td><a href="https://docs.rs/pathmap/latest/pathmap/zipper/struct.ReadZipperUntracked.html"><code>ReadZipper</code></a></td><td>Borrowed</td><td>✗</td><td>✓</td><td>Med</td><td>Reading, navigation and iteration</td></tr>
+<tr><td><a href="https://docs.rs/pathmap/latest/pathmap/zipper/struct.ReadZipperOwned.html"><code>ReadZipperOwned</code></a></td><td>'static</td><td>✗</td><td>✓</td><td>High</td><td>Reading, navigation and iteration, send across threads</td></tr>
+<tr><td><a href="https://docs.rs/pathmap/latest/pathmap/zipper/struct.WriteZipperUntracked.html"><code>WriteZipper</code></a></td><td>Borrowed</td><td>✓</td><td>✓</td><td>Med</td><td>Trie modifications</td></tr>
+<tr><td><a href="https://docs.rs/pathmap/latest/pathmap/zipper/struct.WriteZipperOwned.html"><code>WriteZipperOwned</code></a></td><td>'static</td><td>✓</td><td>✓</td><td>High</td><td>Trie modifications, send across threads</td></tr>
 </tbody></table>
 </div>
                     </main>

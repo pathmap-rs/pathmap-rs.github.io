@@ -176,7 +176,7 @@
                 <div id="content" class="content">
                     <main>
                         <h1 id="pathmap-as-a-collection"><a class="header" href="#pathmap-as-a-collection">Pathmap as a Collection</a></h1>
-<p>A simplistic way to begin describing [PathMap] is as a collection type, with an interface and behaviors similar to the std collections like [HashMap], etc.  <code>PathMap</code> keys can be any type that is interpretable as a string of bytes, and its value type is a generic type parameter implementing <code>Clone + Send + Sync</code>.  A value can be set at any unique path and then retrieved.</p>
+<p>A simplistic way to begin describing <a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html"><code>PathMap</code></a> is as a collection type, with an interface and behaviors similar to the std collections like <a href="https://doc.rust-lang.org/std/collections/struct.HashMap.html"><code>HashMap</code></a>, etc.  <code>PathMap</code> keys can be any type that is interpretable as a string of bytes, and its value type is a generic type parameter implementing <code>Clone + Send + Sync</code>.  A value can be set at any unique path and then retrieved.</p>
 <p>Therefore <code>PathMap&lt;V&gt;</code> has a superset of the functionality offered by <code>HashMap&lt;Vec&lt;u8&gt;, V&gt;</code>.</p>
 <pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
@@ -195,7 +195,7 @@ map.insert(b"cannon", 2);
 <p>Namespaces are a honking good idea - we should do more of them! - Guido Van Rossum</p>
 </blockquote>
 <p>Unlike hashable keys, paths have the property that they are fractal.  That is, one path may be a prefix to another path, and therefore any path may prefix the contents of an entire tree (or <a href="https://en.wikipedia.org/wiki/Trie">trie</a>) of paths beneath it.</p>
-<p>This property allows for composition, where for example, one map can be embedded, aka <a href="ZipperWriting::graft"><code>grafted</code></a> within another, or a subtree from a map can be removed or copied to a stand-alone map with a single operation.</p>
+<p>This property allows for composition, where for example, one map can be embedded, aka <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.graft"><code>grafted</code></a> within another, or a subtree from a map can be removed or copied to a stand-alone map with a single operation.</p>
 <pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span><span class="boring">extern crate pathmap;
@@ -216,11 +216,20 @@ wz.graft_map(sub_map);
   <object type="image/svg+xml" data="images/1.00.00_grafting.svg" style="width:40%;"></object>
 </p>
 <h2 id="structural-sharing"><a class="header" href="#structural-sharing">Structural Sharing</a></h2>
-<p>Storage inside <code>PathMap</code> makes use of references that can point to data within the same map or across multiple maps.  This means that it is possible to construct a map with far more values than could fit in memory if they were all stored individually.</p>
-<p>For example, below is a diagram representating a map that contains every possible 4-byte-long path composed of the characters <code>['a', 'b', 'c', 'd']</code>.  As you can see in the graph, 16 path bytes are stored within the structure.  Without structural sharing, it would be necessary to store 256 bytes (<code>4^4</code>) to represent the same tree.</p>
-<!-- ![4x4_sharing_pathmap](images/1.00.00_structural_sharing.svg) -->
+<p>Storage inside <code>PathMap</code> makes use of references that can point to data within the same map or across multiple maps.</p>
+<p>Here is a conceptual example sharing subtrie structure.  This map contains two separate hand structure instances, even though they are the same in memory.</p>
+<p>The map contains both of the paths:<br />
+<code>1-Hand.0-Left.Finger.3-Ring</code><br />
+<code>1-Hand.1-Right.Finger.3-Ring</code></p>
+<!-- ![4x4_sharing_pathmap](images/1.00.00_sharing.svg) -->
 <p align="center">
-  <object type="image/svg+xml" data="images/1.00.00_structural_sharing.svg" style="width:50%;"></object>
+  <object type="image/svg+xml" data="images/1.00.00_sharing.svg" style="width:80%;"></object>
+</p>
+<p>This ability means that it is possible to construct a map with far more values than could fit in memory if they were all stored individually.</p>
+<p>Below is a diagram representating a map that contains every possible 4-byte-long path composed of the characters <code>['a', 'b', 'c', 'd']</code>.  As you can see in the graph, 16 path bytes are stored within the structure.  Without structural sharing, it would be necessary to store 256 bytes (<code>4^4</code>) to represent the same tree.</p>
+<!-- ![4x4_sharing_pathmap](images/1.00.00_heavy_sharing.svg) -->
+<p align="center">
+  <object type="image/svg+xml" data="images/1.00.00_heavy_sharing.svg" style="width:50%;"></object>
 </p>
 <p>For a real-world example, see the <a href="https://oeis.org/">OEIS</a> section in the [Examples section (GOAT, fix this link)].</p>
 <p>NOTE: The <code>viz</code> feature of the crate provides tools to vizualize and inspect tries with their structural sharing.</p>

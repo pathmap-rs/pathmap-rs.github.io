@@ -178,30 +178,30 @@
                         <h1 id="paths-and-absolute-paths"><a class="header" href="#paths-and-absolute-paths">Paths and Absolute Paths</a></h1>
 <p>Some zippers maintain can expose their focus position within the trie as a <code>path</code>. The following traits expose access to the path buffer in some way.</p>
 <h2 id="zipper-relative-path"><a class="header" href="#zipper-relative-path">Zipper Relative Path</a></h2>
-<p>The [<code>path</code>] method in [<code>ZipperMoving</code>] returns the current path from the zipper's root to its focus as a byte slice. This represents the sequence of bytes traversed to reach the current focus position.</p>
+<p>The <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html#tymethod.path"><code>path</code></a> method in <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html"><code>ZipperMoving</code></a> returns the current path from the zipper's root to its focus as a byte slice. This represents the sequence of bytes traversed to reach the current focus position.</p>
 <p>Note that this path is relative to the zipper's root, which may not be the same as the absolute path from the original data structure's root if the zipper was created with a prefix or from a subtrie.</p>
 <h2 id="zipperabsolutepath"><a class="header" href="#zipperabsolutepath">ZipperAbsolutePath</a></h2>
-<p>The [<code>ZipperAbsolutePath</code>] trait provides methods to access a more complete path slice, including the [<code>origin_path</code>], and may extend above the zipper's root.</p>
+<p>The <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperAbsolutePath.html"><code>ZipperAbsolutePath</code></a> trait provides methods to access a more complete path slice, including the <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperAbsolutePath.html#tymethod.origin_path"><code>origin_path</code></a>, and may extend above the zipper's root.</p>
 <h3 id="origin-and-root-prefix-paths"><a class="header" href="#origin-and-root-prefix-paths">Origin and Root Prefix Paths</a></h3>
 <p>The trait provides two key methods:</p>
 <ul>
 <li>
-<p>[<code>origin_path</code>] returns the entire path from the zipper's origin to its current focus. The origin depends on how the zipper was created - for zippers created directly from a [<code>PathMap</code>], this starts at the map's root.</p>
+<p><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperAbsolutePath.html#tymethod.origin_path"><code>origin_path</code></a> returns the entire path from the zipper's origin to its current focus. The origin depends on how the zipper was created - for zippers created directly from a <a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html"><code>PathMap</code></a>, this starts at the map's root.</p>
 </li>
 <li>
-<p>[<code>root_prefix_path</code>] returns the path from the zipper's origin to the zipper's root. This value remains constant throughout the zipper's life and is unaffected by the focus position.</p>
+<p><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperAbsolutePath.html#tymethod.root_prefix_path"><code>root_prefix_path</code></a> returns the path from the zipper's origin to the zipper's root. This value remains constant throughout the zipper's life and is unaffected by the focus position.</p>
 </li>
 </ul>
 <p>The relationship between these paths is: <code>origin_path() == root_prefix_path() + path()</code>.</p>
-<p>After calling [<code>reset</code>] to return to the zipper's root, <code>root_prefix_path()</code> equals <code>origin_path()</code>.</p>
+<p>After calling <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html#tymethod.reset"><code>reset</code></a> to return to the zipper's root, <code>root_prefix_path()</code> equals <code>origin_path()</code>.</p>
 <h2 id="zipperpathbuffer"><a class="header" href="#zipperpathbuffer">ZipperPathBuffer</a></h2>
-<p>The [<code>ZipperPathBuffer</code>] trait provides low-level control over the zipper's internal path buffer management. This trait is primarily used for performance optimization.</p>
+<p>The <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperPathBuffer.html"><code>ZipperPathBuffer</code></a> trait provides low-level control over the zipper's internal path buffer management. This trait is primarily used for performance optimization.</p>
 <h3 id="buffer-management"><a class="header" href="#buffer-management">Buffer Management</a></h3>
 <p>The trait offers methods for direct buffer manipulation:</p>
 <ul>
-<li>[<code>prepare_buffers</code>] ensures the path buffer is allocated to facilitate zipper movement.  Normally buffer allocation is done lazily.</li>
-<li>[<code>reserve_buffers</code>] grows the internal buffers to accommodate larger paths and deeper node stacks, but never shrinks them.</li>
-<li>[<code>origin_path_assert_len</code>] provides unsafe access to the path buffer beyond its current length.</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperPathBuffer.html#tymethod.prepare_buffers"><code>prepare_buffers</code></a> ensures the path buffer is allocated to facilitate zipper movement.  Normally buffer allocation is done lazily.</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperPathBuffer.html#tymethod.reserve_buffers"><code>reserve_buffers</code></a> grows the internal buffers to accommodate larger paths and deeper node stacks, but never shrinks them.</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperPathBuffer.html#tymethod.origin_path_assert_len"><code>origin_path_assert_len</code></a> provides unsafe access to the path buffer beyond its current length.</li>
 </ul>
 <p>The buffer management is designed to minimize allocations during zipper operations by pre-allocating the buffers for expected path lengths and traversal depths, so that the buffer can be sized once, instead of incurring multiple reallocs.</p>
 

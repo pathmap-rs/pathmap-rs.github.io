@@ -176,39 +176,39 @@
                 <div id="content" class="content">
                     <main>
                         <h1 id="modifying-the-trie"><a class="header" href="#modifying-the-trie">Modifying the Trie</a></h1>
-<p>The [<code>ZipperWriting</code>] trait provides methods to modify the trie structure and values. This trait provides comprehensive functionality for creating, updating, and removing data within the trie.</p>
+<p>The <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html"><code>ZipperWriting</code></a> trait provides methods to modify the trie structure and values. This trait provides comprehensive functionality for creating, updating, and removing data within the trie.</p>
 <h2 id="direct-value-access"><a class="header" href="#direct-value-access">Direct Value Access</a></h2>
 <ul>
-<li>[<code>get_val_mut</code>] returns a mutable reference to the value at the focus, or <code>None</code> if no value exists</li>
-<li>[<code>set_val</code>] sets the value at the focus, returning any previously existing value</li>
-<li>[<code>remove_val</code>] removes the value at the focus, optionally pruning dangling paths</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.get_val_mut"><code>get_val_mut</code></a> returns a mutable reference to the value at the focus, or <code>None</code> if no value exists</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.set_val"><code>set_val</code></a> sets the value at the focus, returning any previously existing value</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.remove_val"><code>remove_val</code></a> removes the value at the focus, optionally pruning dangling paths</li>
 </ul>
 <h2 id="upsert-value-access-create-or-update"><a class="header" href="#upsert-value-access-create-or-update">Upsert Value Access (Create-Or-Update)</a></h2>
 <ul>
-<li>[<code>get_val_or_set_mut</code>] returns a mutable reference to the value at the focus, inserting the provided default if no value exists</li>
-<li>[<code>get_val_or_set_mut_with</code>] similar to above, but uses a closure to generate the default value when needed</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.get_val_or_set_mut"><code>get_val_or_set_mut</code></a> returns a mutable reference to the value at the focus, inserting the provided default if no value exists</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.get_val_or_set_mut_with"><code>get_val_or_set_mut_with</code></a> similar to above, but uses a closure to generate the default value when needed</li>
 </ul>
 <h2 id="path-creation-and-removal"><a class="header" href="#path-creation-and-removal">Path Creation and Removal</a></h2>
 <ul>
-<li>[<code>create_path</code>] ensures a path exists to the current focus, creating intermediate nodes as needed</li>
-<li>[<code>prune_path</code>] removes dangling path segments above the focus that have no values or branches</li>
-<li>[<code>prune_ascend</code>] combines pruning with ascension, moving to the first non-dangling path</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.create_path"><code>create_path</code></a> ensures a path exists to the current focus, creating intermediate nodes as needed</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.prune_path"><code>prune_path</code></a> removes dangling path segments above the focus that have no values or branches</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.prune_ascend"><code>prune_ascend</code></a> combines pruning with ascension, moving to the first non-dangling path</li>
 </ul>
 <h2 id="subtrie-shifting"><a class="header" href="#subtrie-shifting">Subtrie Shifting</a></h2>
 <ul>
-<li>[<code>insert_prefix</code>] adds a prefix to all downstream paths from the focus</li>
-<li>[<code>remove_prefix</code>] removes the specified number of bytes from paths above the focus</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.insert_prefix"><code>insert_prefix</code></a> adds a prefix to all downstream paths from the focus</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.remove_prefix"><code>remove_prefix</code></a> removes the specified number of bytes from paths above the focus</li>
 </ul>
 <h2 id="subtrie-moving-and-copying"><a class="header" href="#subtrie-moving-and-copying">Subtrie Moving and Copying</a></h2>
 <ul>
-<li>[<code>graft</code>] replaces the subtrie below the focus with content from another zipper's focus</li>
-<li>[<code>graft_map</code>] replaces the subtrie below the focus with the contents of a [<code>PathMap</code>]</li>
-<li>[<code>take_map</code>] extracts the subtrie below the focus into a new [<code>PathMap</code>], removing it from the original</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.graft"><code>graft</code></a> replaces the subtrie below the focus with content from another zipper's focus</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.graft_map"><code>graft_map</code></a> replaces the subtrie below the focus with the contents of a <a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html"><code>PathMap</code></a></li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.take_map"><code>take_map</code></a> extracts the subtrie below the focus into a new <a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html"><code>PathMap</code></a>, removing it from the original</li>
 </ul>
 <h2 id="branch-removal"><a class="header" href="#branch-removal">Branch Removal</a></h2>
 <ul>
-<li>[<code>remove_branches</code>] removes all child branches below the focus</li>
-<li>[<code>remove_unmasked_branches</code>] selectively removes branches based on a byte mask</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.remove_branches"><code>remove_branches</code></a> removes all child branches below the focus</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.remove_unmasked_branches"><code>remove_unmasked_branches</code></a> selectively removes branches based on a byte mask</li>
 </ul>
 <h2 id="pruning-behavior"><a class="header" href="#pruning-behavior">Pruning Behavior</a></h2>
 <p>Many operations accept a <code>prune</code> parameter that controls whether dangling paths should be automatically cleaned up. When <code>prune</code> is <code>true</code>, the operation will remove any path segments that become empty, aka "dangling" (no values, and no further downstream branches) as a result of the modification.</p>

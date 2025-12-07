@@ -176,28 +176,28 @@
                 <div id="content" class="content">
                     <main>
                         <h1 id="algebra-on-subtries"><a class="header" href="#algebra-on-subtries">Algebra on Subtries</a></h1>
-<p>The [<code>ZipperWriting</code>] trait includes algebraic operations that operate on subtries below a zipper's focus.</p>
+<p>The <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html"><code>ZipperWriting</code></a> trait includes algebraic operations that operate on subtries below a zipper's focus.</p>
 <p>These methods provide the same fundamental operations as the whole-map operations described in <a href="./1.01.00_algebraic_ops.html">Algebraic Operations on Whole Maps</a>, but applied to specific subtries within a larger trie structure.  This enables surgical modification of specific portions of large data structures, while leaving the rest of the structure intact.</p>
 <h2 id="join-operations"><a class="header" href="#join-operations">Join Operations</a></h2>
 <ul>
-<li>[<code>join_into</code>] performs a <a href="./1.01.00_algebraic_ops.html#join-union">join</a> on the subtrie at the current focus with a subtrie from another zipper</li>
-<li>[<code>join_map</code>] joins a [<code>PathMap</code>] into the current subtrie, consuming the map</li>
-<li>[<code>join_into_take</code>] joins and consumes the source subtrie from another write zipper</li>
-<li>[<code>join_k_path_into</code>] performs <a href="./1.01.00_algebraic_ops.html#join-k-path-aka-drop-head">join_k_path</a> operation on the current subtrie</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.join_into"><code>join_into</code></a> performs a <a href="./1.01.00_algebraic_ops.html#join-union">join</a> on the subtrie at the current focus with a subtrie from another zipper</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.join_map"><code>join_map</code></a> joins a <a href="https://docs.rs/pathmap/latest/pathmap/struct.PathMap.html"><code>PathMap</code></a> into the current subtrie, consuming the map</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.join_into_take"><code>join_into_take</code></a> joins and consumes the source subtrie from another write zipper</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.join_k_path_into"><code>join_k_path_into</code></a> performs <a href="./1.01.00_algebraic_ops.html#join-k-path-aka-drop-head">join_k_path</a> operation on the current subtrie</li>
 </ul>
 <h2 id="meet-operations"><a class="header" href="#meet-operations">Meet Operations</a></h2>
 <ul>
-<li>[<code>meet_into</code>] performs a <a href="./1.01.00_algebraic_ops.html#meet-intersection">meet</a> on the subtrie at the current focus with a subtrie from another zipper</li>
-<li>[<code>meet_2</code>] experimental operation that meets the current subtrie with two other subtries simultaneously</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.meet_into"><code>meet_into</code></a> performs a <a href="./1.01.00_algebraic_ops.html#meet-intersection">meet</a> on the subtrie at the current focus with a subtrie from another zipper</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.meet_2"><code>meet_2</code></a> experimental operation that meets the current subtrie with two other subtries simultaneously</li>
 </ul>
 <h2 id="subtract-operations"><a class="header" href="#subtract-operations">Subtract Operations</a></h2>
 <ul>
-<li>[<code>subtract_into</code>] performs <a href="./1.01.00_algebraic_ops.html#subtract">subtract</a> on the subtrie at the current focus, subtracting a subtrie from another zipper</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.subtract_into"><code>subtract_into</code></a> performs <a href="./1.01.00_algebraic_ops.html#subtract">subtract</a> on the subtrie at the current focus, subtracting a subtrie from another zipper</li>
 </ul>
 <h2 id="restrict-operations"><a class="header" href="#restrict-operations">Restrict Operations</a></h2>
 <ul>
-<li>[<code>restrict</code>] performs <a href="./1.01.00_algebraic_ops.html#restrict">restrict</a> on the subtrie at the current focus using a subtrie from another zipper</li>
-<li>[<code>restricting</code>] populates "stem" paths in the current subtrie with corresponding subtries from the source</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.restrict"><code>restrict</code></a> performs <a href="./1.01.00_algebraic_ops.html#restrict">restrict</a> on the subtrie at the current focus using a subtrie from another zipper</li>
+<li><a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperWriting.html#tymethod.restricting"><code>restricting</code></a> populates "stem" paths in the current subtrie with corresponding subtries from the source</li>
 </ul>
 
                     </main>

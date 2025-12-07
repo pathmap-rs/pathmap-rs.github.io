@@ -180,7 +180,7 @@
 <p>Many abstract zipper types work using other zippers as parameters.  This allows zippers to be combined to create virtual tries with the desired characteristics.</p>
 <p>NOTE: The current set of abstract zippers reflects what we needed to build MORK, as opposed to a deliberate process to create a complete API.  If you have ideas or needs that aren't addressed, please consider adding other abstract zippers, or reach out and discuss your use case.</p>
 <h3 id="prefixzipper"><a class="header" href="#prefixzipper">PrefixZipper</a></h3>
-<p>[<code>PrefixZipper</code>] wraps another zipper and prepends an arbitrary path prefix to the wrapped zipper's space. This allows creating a virtual trie that appears to be rooted at a different location.</p>
+<p><a href="https://docs.rs/pathmap/latest/pathmap/zipper/struct.PrefixZipper.html"><code>PrefixZipper</code></a> wraps another zipper and prepends an arbitrary path prefix to the wrapped zipper's space. This allows creating a virtual trie that appears to be rooted at a different location.</p>
 <pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span><span class="boring">extern crate pathmap;
@@ -196,7 +196,7 @@ assert_eq!(rz.origin_path(), b"origin.prefix.A");
 assert_eq!(rz.path(), b"prefix.A");
 <span class="boring">}</span></code></pre></pre>
 <h3 id="overlayzipper"><a class="header" href="#overlayzipper">OverlayZipper</a></h3>
-<p>[<code>OverlayZipper</code>] traverses a virtual trie formed by fusing two other zippers. It combines the path structures of both source zippers, and has configurable value mapping to reconcile the values in the final virtual trie.</p>
+<p><a href="https://docs.rs/pathmap/latest/pathmap/zipper/struct.OverlayZipper.html"><code>OverlayZipper</code></a> traverses a virtual trie formed by fusing two other zippers. It combines the path structures of both source zippers, and has configurable value mapping to reconcile the values in the final virtual trie.</p>
 <pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span><span class="boring">extern crate pathmap;
@@ -223,8 +223,8 @@ overlay.descend_to(b"only_b");
 assert_eq!(overlay.val(), Some(&amp;"b_value"));
 <span class="boring">}</span></code></pre></pre>
 <h3 id="polyzipper"><a class="header" href="#polyzipper">PolyZipper</a></h3>
-<p>[<code>PolyZipper</code>] is a derive macro that enables creating polymorphic zippers - enum-based zippers that can represent different underlying zipper types and dispatch to the appropriate implementation at runtime. This is conceptually similar to using <code>&amp;dyn</code> trait objects, but with enum-based dispatch.</p>
-<p>The macro automatically generates implementations for most zipper traits ([<code>Zipper</code>], [<code>ZipperMoving</code>], [<code>ZipperIteration</code>], etc.) by dispatching each method call to the appropriate variant. Note that [<code>ZipperForking</code>] is intentionally not implemented, as the mapping between child zipper types and output types is not always straightforward and should be implemented manually when needed.</p>
+<p><a href="https://docs.rs/pathmap/latest/pathmap/zipper/derive.PolyZipper.html"><code>PolyZipper</code></a> is a derive macro that enables creating polymorphic zippers - enum-based zippers that can represent different underlying zipper types and dispatch to the appropriate implementation at runtime. This is conceptually similar to using <code>&amp;dyn</code> trait objects, but with enum-based dispatch.</p>
+<p>The macro automatically generates implementations for most zipper traits (<a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.Zipper.html"><code>Zipper</code></a>, <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperMoving.html"><code>ZipperMoving</code></a>, <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperIteration.html"><code>ZipperIteration</code></a>, etc.) by dispatching each method call to the appropriate variant. Note that <a href="https://docs.rs/pathmap/latest/pathmap/zipper/trait.ZipperForking.html"><code>ZipperForking</code></a> is intentionally not implemented, as the mapping between child zipper types and output types is not always straightforward and should be implemented manually when needed.</p>
 <pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span><span class="boring">extern crate pathmap;
@@ -246,7 +246,7 @@ poly_z.descend_to(b"foo");
 assert_eq!(poly_z.val(), Some(&amp;"value1"));
 <span class="boring">}</span></code></pre></pre>
 <h3 id="productzipper"><a class="header" href="#productzipper">ProductZipper</a></h3>
-<p>[<code>ProductZipper</code>] creates a Cartesian product trie by extending each path in the primary trie with the root of the next secondary trie, recursively for all secondary zippers.</p>
+<p><a href="https://docs.rs/pathmap/latest/pathmap/zipper/struct.ProductZipper.html"><code>ProductZipper</code></a> creates a Cartesian product trie by extending each path in the primary trie with the root of the next secondary trie, recursively for all secondary zippers.</p>
 <pre><pre class="playground"><code class="language-rust"><span class="boring">#![allow(unused)]
 </span><span class="boring">fn main() {
 </span><span class="boring">extern crate pathmap;
